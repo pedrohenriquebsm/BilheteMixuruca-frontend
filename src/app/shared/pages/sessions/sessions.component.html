@@ -1,23 +1,18 @@
 <div class="flex flex-col gap-6">
-    <h1 class="text-3xl">Sessões de <span class="capitalize">{{nome_filme}}</span></h1>
-    <nav class="flex justify-center">
-        <ul class="flex items-center gap-3 p-2 overflow-x-auto text-neutral dark:text-neutral">
-            <li>
-                <app-date-card aria-label="Filtrar todas as sessões" (click)="onClickData(null)" [infos]="'Todas as sessões'.split('.')"></app-date-card>
-            </li>
-            @for (item of dia_da_semana(); track $index) {
-                <li>
-                    <app-date-card aria-label="Filtrar por {{item.dateFormatted}} {{item.dayOfWeek}}" (click)="onClickData(item)" [infos]="item.dateFormatted.concat(':' +item.dayOfWeek).split(':')"></app-date-card>
-                </li>
-            }
-        </ul>
-    </nav>
-    <nav>
-        @if (loading()) {
-            <span class="flex justify-center p-10"><span aria-label="Carregando sessões" class="loading loading-dots loading-xl text-black dark:text-white"
-                    id="loading"></span></span>
+    <div class="flex flex-col gap-1">
+        <h1 class="text-3xl">Sessões de <span class="capitalize">{{ nomeFilme() }}</span></h1>
+        <p class="text-sm opacity-70">
+            Preços de bilheteria/totem, sem taxa de serviço. Ordenado do mais barato para o mais caro.
+        </p>
+    </div>
+
+    @if (loading()) {
+        <div>
+            <span class="flex justify-center p-10">
+                <span aria-label="Carregando sessões" class="loading loading-dots loading-xl text-black dark:text-white"></span>
+            </span>
             <ul class="grid gap-5 p-2 grid-cols-[repeat(auto-fill,minmax(300px,1fr))] pb-6">
-                @for (item of loadingComponent(); track $index) {
+                @for (item of skeletons; track $index) {
                     <li>
                         <div class="flex w-full flex-col gap-2">
                             <div class="skeleton h-56 w-full"></div>
@@ -26,16 +21,106 @@
                     </li>
                 }
             </ul>
-        } @else {
-            <ul class="grid gap-3 justify-items-center grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-                @for (item of show_sessions(); track $index) {
+        </div>
+    } @else if (error()) {
+        <div class="alert alert-error flex flex-col items-start gap-2">
+            <span>{{ error() }}</span>
+            <button type="button" class="btn btn-sm" (click)="load()">Tentar novamente</button>
+        </div>
+    } @else {
+        <nav class="flex justify-center" aria-label="Filtrar por dia">
+            <ul class="flex items-center gap-3 p-2 overflow-x-auto">
+                <li>
+                    <app-date-card
+                        aria-label="Mostrar todas as sessões"
+                        [dateLabel]="'Todos os dias'"
+                        [active]="selectedDayKey() === null"
+                        (click)="onClickData(null)">
+                    </app-date-card>
+                </li>
+                @for (item of dateCards(); track item.key) {
                     <li>
-                        <app-movie-sessions [data]="item.data" [dia_semana]="item.dia_da_semana" [full_price]="item.precoInteira"
-                            [half_price]="item.precoMeia" [horario]="item.horario" [cinemaName]="item.nome_cinema"
-                            [link]="item.urlBuy"></app-movie-sessions>
+                        <app-date-card
+                            [attr.aria-label]="'Filtrar por ' + item.dateFormatted + ' ' + item.dayOfWeek"
+                            [dateLabel]="item.dateFormatted"
+                            [dayOfWeek]="item.dayOfWeek"
+                            [isToday]="item.isToday"
+                            [minPrice]="minPriceForDay(item.key)"
+                            [active]="selectedDayKey() === item.key"
+                            (click)="onClickData(item.key)">
+                        </app-date-card>
                     </li>
                 }
             </ul>
+        </nav>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <label class="flex items-center gap-2">
+                <span class="text-sm font-semibold whitespace-nowrap">Cinema:</span>
+                <select
+                    class="select select-bordered w-full max-w-sm"
+                    [value]="selectedTheaterId() ?? ''"
+                    (change)="onTheaterChange($event)">
+                    <option value="">Todos os cinemas</option>
+                    @for (theater of theaters(); track theater.id) {
+                        <option [value]="theater.id">{{ theater.name }}</option>
+                    }
+                </select>
+            </label>
+
+            @if (hasFilters()) {
+                <button type="button" class="btn btn-sm btn-outline" (click)="resetFilters()">
+                    Limpar filtros
+                </button>
+            }
+        </div>
+
+        @if (loadingPrices()) {
+            <p class="text-center text-sm opacity-70" aria-live="polite">
+                Carregando preços... {{ priceProgress().done }} de {{ priceProgress().total }}
+            </p>
         }
-    </nav>
+
+        @if (filteredSessions().length === 0) {
+            <div class="alert">
+                <span>Nenhuma sessão encontrada para este filtro.</span>
+            </div>
+        } @else {
+            <ul class="grid gap-3 justify-items-center grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+                @for (item of visibleSessions(); track item.id) {
+                    <li class="w-full flex justify-center">
+                        <app-movie-sessions
+                            [cinemaName]="item.theaterName"
+                            [room]="item.room"
+                            [horario]="item.time"
+                            [data]="item.dateFormatted"
+                            [diaSemana]="item.dayOfWeek"
+                            [fullPrice]="item.fullPrice ?? item.fromPrice"
+                            [priceLabel]="item.fullPrice !== null ? 'Inteira' : 'Promocional'"
+                            [pricePending]="item.enabled && !item.priceLoaded"
+                            [halfPrice]="item.halfPrice"
+                            [link]="item.buyUrl"
+                            [enabled]="item.enabled"
+                            [blockMessage]="item.blockMessage"
+                            [types]="item.types"
+                            [isMidnight]="item.isMidnight"
+                            [midnightMessage]="item.midnightMessage">
+                        </app-movie-sessions>
+                    </li>
+                }
+            </ul>
+
+            <div class="flex flex-col items-center gap-2 pb-4">
+                <p class="text-sm opacity-70">
+                    Mostrando {{ visibleSessions().length }} de {{ totalSessions() }} sessões
+                </p>
+
+                @if (hasMore()) {
+                    <button type="button" class="btn btn-primary" (click)="loadMore()">
+                        Carregar mais
+                    </button>
+                }
+            </div>
+        }
+    }
 </div>

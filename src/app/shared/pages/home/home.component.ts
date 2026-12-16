@@ -1,40 +1,56 @@
 import { Component, inject, signal } from '@angular/core';
-import { EstadoService } from '../../services/estado.service';
-import { State } from '../../interfaces/state.interface';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { State } from '../../interfaces/state.interface';
+import { EstadoService } from '../../services/estado.service';
 
 @Component({
   selector: 'app-home',
   imports: [FormsModule],
-  providers: [EstadoService],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css'
+  styleUrl: './home.component.css',
 })
 export class HomeComponent {
   estados = signal<State[]>([]);
-  estado: string = '';
-  cidade: string = '';
-  estadoService: EstadoService = inject(EstadoService);
-  router: Router = inject(Router);
-  
-  ngOnInit() {
+  estado = '';
+  cidade = '';
+  loading = signal(true);
+  error = signal<string | null>(null);
+
+  private readonly estadoService = inject(EstadoService);
+  private readonly router = inject(Router);
+
+  async ngOnInit() {
+    await this.load();
+  }
+
+  async load() {
+    this.loading.set(true);
+    this.error.set(null);
+
     try {
-      this.estadoService.getEstados().then((states) => {
-        this.estados.set(states);
-      });
-    }catch(error: any) {
-      console.log(error.message);
+      this.estados.set(await firstValueFrom(this.estadoService.getEstados()));
+    } catch (error: unknown) {
+      this.error.set(
+        error instanceof Error ? error.message : 'Não foi possível carregar os estados.'
+      );
+    } finally {
+      this.loading.set(false);
     }
   }
+
+  onEstadoChange() {
+    this.cidade = '';
+    this.error.set(null);
+  }
+
   onSubmit() {
-    try {
-      if (this.cidade === '') {
-        throw new Error('Não foi selecionado nenhuma cidade');
-      }
-      this.router.navigate(['/filmes/', this.cidade]);
-    } catch(error:any) {
-      console.log(error.message);
+    if (!this.cidade) {
+      this.error.set('Selecione uma cidade para continuar.');
+      return;
     }
+
+    this.router.navigate(['/filmes', this.cidade]);
   }
 }

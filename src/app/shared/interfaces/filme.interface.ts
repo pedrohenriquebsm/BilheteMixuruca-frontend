@@ -1,14 +1,14 @@
-import { Event } from "./event.interface";
+import { Event } from './event.interface';
 
 export interface Filme {
-    id:               string;
-    name:             string;
-    carouselSlug:     string;
-    priority:         number;
-    type:             string;
-    hasLink:          boolean;
-    displayOnCatalog: boolean;
-    seeMorePageUrl:   null;
-    events:           Event[];
-    items:            any[];
+  id?: string | null;
+  name?: string | null;
+  carouselSlug?: string | null;
+  priority?: number;
+  type?: string | null;
+  hasLink?: boolean;
+  displayOnCatalog?: boolean;
+  seeMorePageUrl?: string | null;
+  events?: Event[] | null;
+  items?: unknown[] | null;
 }

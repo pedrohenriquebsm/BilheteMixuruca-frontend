@@ -1,7 +1,7 @@
-import { City } from "./city.interface";
+import { City } from './city.interface';
 
 export interface State {
-    name:   string;
-    uf:     string;
-    cities: City[];
+  name: string;
+  uf: string;
+  cities?: City[] | null;
 }

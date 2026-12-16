@@ -1,6 +1,7 @@
-import { Session } from "./session.interface";
+import { Session } from './session.interface';
 
 export interface Room {
-    name:     string;
-    sessions: Session[];
+  name?: string | null;
+  type?: string[] | null;
+  sessions?: Session[] | null;
 }

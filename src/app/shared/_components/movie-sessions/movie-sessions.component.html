@@ -1,12 +1,76 @@
-<a [href]="link" target="_blank" rel="noopener noreferrer" class="dark:hover:bg-slate-600 hover:bg-slate-200 capitalize dark:text-white text-black rounded-2xl p-5 flex flex-col items-center text-center w-3xs gap-3" (click)="onClick()">
-    <div class="flex flex-col gap-3 w-full items-center justify-center bg-gray-300 dark:bg-gray-800 rounded-2xl p-3 h-56">
-        <p>{{horario}}</p>
-        <p>{{dia_semana}}</p>
-        <p>{{data}}</p>
-        <div class="flex justify-around w-full font-bold">
-            <p class="">R${{full_price}}</p>
-            <p class="dark:text-amber-200 text-emerald-700">R${{half_price}}</p>
-        </div>
+<div
+  class="dark:text-white text-black rounded-2xl p-4 flex flex-col items-center text-center w-80 gap-3 border border-base-300 bg-base-100 dark:hover:bg-slate-700 hover:bg-slate-100 transition-colors"
+  [class.opacity-60]="!enabled">
+  <div class="flex flex-col gap-2 w-full items-center justify-center bg-base-200 dark:bg-gray-800 rounded-2xl p-3">
+    <p class="text-2xl font-bold">{{ horario }}</p>
+    <p class="capitalize">{{ diaSemana }}, {{ data }}</p>
+
+    <p class="font-semibold">
+      {{ cinemaName }}
+      @if (room) {
+        <span class="font-normal opacity-70">· {{ room }}</span>
+      }
+    </p>
+
+    @if (isMidnight) {
+      <p class="text-xs text-amber-700 dark:text-amber-300">
+        {{ midnightMessage || 'Sessão de madrugada' }}
+      </p>
+    }
+
+    @if (types.length > 0) {
+      <div class="flex flex-wrap justify-center gap-1">
+        @for (type of types; track type) {
+          <span class="badge badge-sm badge-outline">{{ type }}</span>
+        }
+      </div>
+    }
+
+    <div class="flex flex-col gap-1 font-bold min-h-12 justify-center">
+      @if (!enabled) {
+        <p class="text-error">Sessão esgotada</p>
+      } @else if (pricePending) {
+        <p class="font-normal opacity-70" aria-live="polite">Carregando preço...</p>
+      } @else if (fullPrice !== null) {
+        <p>{{ priceLabel }} {{ fullPrice | currency: 'BRL' }}</p>
+      } @else {
+        <p class="font-normal opacity-70">Preço indisponível</p>
+      }
+
+      @if (expanded && enabled) {
+        @if (!pricePending && halfPrice !== null) {
+          <p class="text-emerald-700 dark:text-amber-200">Meia {{ halfPrice | currency: 'BRL' }}</p>
+        } @else if (!pricePending) {
+          <p class="font-normal opacity-70">Meia não informada</p>
+        }
+      }
     </div>
-    <p>{{cinemaName}}</p>
-</a>
+
+    @if (enabled) {
+      <p class="text-[10px] opacity-60">Valor de bilheteria/totem, sem taxa de serviço.</p>
+    } @else if (blockMessage) {
+      <p class="text-[10px] opacity-70">{{ blockMessage }}</p>
+    }
+  </div>
+
+  <div class="flex flex-wrap justify-center gap-2">
+    @if (enabled) {
+      <button type="button" class="btn btn-sm btn-outline" (click)="toggleDetails()">
+        {{ expanded ? 'Ocultar meia' : 'Ver meia' }}
+      </button>
+
+      @if (link) {
+        <a
+          class="btn btn-sm btn-primary"
+          [href]="link"
+          target="_blank"
+          rel="noopener noreferrer"
+          (click)="onClick()">
+          Comprar
+        </a>
+      }
+    } @else {
+      <button type="button" class="btn btn-sm" disabled>Esgotado</button>
+    }
+  </div>
+</div>

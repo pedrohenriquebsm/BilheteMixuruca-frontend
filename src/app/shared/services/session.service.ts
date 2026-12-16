@@ -1,33 +1,80 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { HttpClient } from '@angular/common/http';
 import { DiaDaSemana } from '../interfaces/diadasemana.interface';
-import { Price } from '../interfaces/price.interface';
+import { Event } from '../interfaces/event.interface';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SessionService {
+  private readonly url = environment.BACKEND_URL;
 
-  constructor(private http: HttpClient) { }
-  URL: string = environment.BACKEND_URL;
+  constructor(private readonly http: HttpClient) {}
 
-  getAllSessions(idCity: string | null, idMovie: string | null) {
-    try{
-      if (idCity === null || idMovie === null){
-        throw new Error();
-      }
-      return this.http.get<DiaDaSemana[]>(`${this.URL}/api0/v0/sessions/city/${idCity}/event/${idMovie}/partnership/home`);
-    }catch(error:any){
-      throw new Error('Não foi possível requerer as sessões');
+  getAllSessions(
+    idCity: string | null,
+    idMovie: string | null
+  ): Observable<DiaDaSemana[]> {
+    if (!idCity || !idMovie) {
+      return of([]);
     }
+
+    return this.http
+      .get<DiaDaSemana[] | null>(
+        `${this.url}/api0/v0/sessions/city/${idCity}/event/${idMovie}/partnership/home`
+      )
+      .pipe(
+        // 204 No Content chega como corpo vazio.
+        map((response) => response ?? []),
+        catchError((error: unknown) => {
+          if (error instanceof HttpErrorResponse) {
+            if (error.status === 404) {
+              return throwError(
+                () => new Error('Filme ou cidade não encontrado.')
+              );
+            }
+            if (error.status === 0) {
+              return throwError(
+                () =>
+                  new Error(
+                    'Não foi possível conectar ao servidor de ingressos. Verifique sua conexão.'
+                  )
+              );
+            }
+          }
+
+          return throwError(
+            () => new Error('Não foi possível carregar as sessões deste filme.')
+          );
+        })
+      );
   }
 
-  getPrice(idSession: string, idSection: string) {
-    try {
-      return this.http.get<Price>(`${this.URL}/api1/v1/sessions/${idSession}/sections/${idSection}/tickets`);
-    }catch(error: any) {
-      throw new Error("Não foi possível requerer os valores");
+  getEvent(idMovie: string | null, urlKey: string | null): Observable<Event | null> {
+    if (!idMovie && !urlKey) {
+      return of(null);
     }
+
+    const byUrlKey$ = urlKey
+      ? this.http
+          .get<Event | null>(
+            `${this.url}/api0/v0/events/url-key/${urlKey}/partnership/home`
+          )
+          .pipe(catchError(() => of(null)))
+      : of(null);
+
+    if (!idMovie) {
+      return byUrlKey$;
+    }
+
+    return this.http
+      .get<Event | null>(`${this.url}/api0/v0/events/${idMovie}/partnership/home`)
+      .pipe(
+        catchError(() => byUrlKey$),
+        map((event) => event ?? null)
+      );
   }
 }

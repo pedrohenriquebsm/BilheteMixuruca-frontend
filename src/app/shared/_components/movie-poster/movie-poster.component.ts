@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { POSTER_PLACEHOLDER } from '../../utils/ingresso.utils';
 
 @Component({
   selector: 'app-movie-poster',
@@ -8,12 +9,19 @@ import { RouterLink } from '@angular/router';
   styleUrl: './movie-poster.component.css',
 })
 export class MoviePosterComponent {
-  @Input() name: string = 'Titulo do filme';
-  @Input() urlImage: string = 'https://picsum.photos/275/255';
-  @Input() link: string | null = null;
-  @Output() click = new EventEmitter;
-  
+  @Input() name: string = 'Título do filme';
+  @Input() urlImage: string = POSTER_PLACEHOLDER;
+  @Input() link: string | readonly unknown[] | null = null;
+  @Output() click = new EventEmitter<void>();
+
   onClick() {
     this.click.emit();
+  }
+
+  onImageError(event: Event) {
+    const image = event.target as HTMLImageElement | null;
+    if (image && image.src !== POSTER_PLACEHOLDER) {
+      image.src = POSTER_PLACEHOLDER;
+    }
   }
 }

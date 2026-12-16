@@ -1,9 +1,10 @@
-import { Theater } from "./theater.interface";
+import { Theater } from './theater.interface';
 
-export interface  DiaDaSemana{
-    theaters:      Theater[];
-    date:          string;
-    dateFormatted: string;
-    dayOfWeek:     string;
-    isToday:       boolean;
+export interface DiaDaSemana {
+  theaters?: Theater[] | null;
+  date?: string | null;
+  dateFormatted?: string | null;
+  dayOfWeek?: string | null;
+  isToday?: boolean;
+  sessionTypes?: string[] | null;
 }

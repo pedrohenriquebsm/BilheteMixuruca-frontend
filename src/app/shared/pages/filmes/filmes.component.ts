@@ -1,52 +1,71 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FilmeService } from '../../services/filme.service';
+import { ActivatedRoute } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { MoviePosterComponent } from '../../_components/movie-poster/movie-poster.component';
 import { Event } from '../../interfaces/event.interface';
-import { Item } from '../../interfaces/item.interface';
-import { MoviePosterComponent } from "../../_components/movie-poster/movie-poster.component";
+import { FilmeService } from '../../services/filme.service';
+import { pickImageUrl, POSTER_PLACEHOLDER } from '../../utils/ingresso.utils';
+
+interface MovieCard {
+  id: string;
+  title: string;
+  urlKey: string;
+  posterUrl: string;
+}
 
 @Component({
   selector: 'app-filmes',
   imports: [MoviePosterComponent],
-  providers:[FilmeService],
   templateUrl: './filmes.component.html',
-  styleUrl: './filmes.component.css'
+  styleUrl: './filmes.component.css',
 })
 export class FilmesComponent {
-  id: string | null = null;
-  filme = signal<Event[]>([]);
-  router: ActivatedRoute = inject(ActivatedRoute);
-  filmeService: FilmeService = inject(FilmeService);
-  route: Router = inject(Router);
-  loading = signal<boolean>(true);
-  loadingComponent = signal<any[]>([]);
+  idCity = '';
+  filmes = signal<MovieCard[]>([]);
+  loading = signal(true);
+  error = signal<string | null>(null);
+  readonly skeletons = Array.from({ length: 10 });
 
-  addLoadingComponent(){
-    for (let i = 0; i < 10; i++){
-      setTimeout(() => {
-        this.loadingComponent.update(prev => [...prev, {id: i}]);
-      }, i * 1000);
-    }
-  }
+  private readonly route = inject(ActivatedRoute);
+  private readonly filmeService = inject(FilmeService);
 
   async ngOnInit() {
-    this.addLoadingComponent();
-    this.id = this.router.snapshot.paramMap.get('idCity');
+    this.idCity = this.route.snapshot.paramMap.get('idCity') ?? '';
+    await this.load();
+  }
+
+  async load() {
+    this.loading.set(true);
+    this.error.set(null);
+
     try {
-      this.filmeService.getCartaz(this.id).subscribe(response => {
-        for (let i = 0; i < response.length; i++) {
-          if (response[i].id === "2"){
-            this.filme.set(response[i].events);
-            this.loading.set(false);
-          }
-        }
-      });
-    }catch(error:any) {
-      console.log(error.message);
+      const events = await firstValueFrom(this.filmeService.getCartaz(this.idCity || null));
+      this.filmes.set(
+        events
+          .map((event) => this.toMovieCard(event))
+          .filter((movie): movie is MovieCard => movie !== null)
+      );
+    } catch (error: unknown) {
+      this.error.set(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível carregar os filmes em cartaz.'
+      );
+    } finally {
+      this.loading.set(false);
     }
   }
 
-  onClick(item: Item) {
-    window.open(item.url, '_blank');
+  private toMovieCard(event: Event): MovieCard | null {
+    if (!event.id) {
+      return null;
+    }
+
+    return {
+      id: event.id,
+      title: event.title?.trim() || 'Filme sem título',
+      urlKey: event.urlKey?.trim() || event.id,
+      posterUrl: pickImageUrl(event.images) ?? POSTER_PLACEHOLDER,
+    };
   }
 }
