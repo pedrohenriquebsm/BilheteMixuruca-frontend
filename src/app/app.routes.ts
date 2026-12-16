@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './shared/pages/home/home.component';
-import { FilmesComponent } from './shared/pages/filmes/filmes.component';
-import { SessionsComponent } from './shared/pages/sessions/sessions.component';
 
 export const routes: Routes = [
     {
@@ -9,11 +7,14 @@ export const routes: Routes = [
         component: HomeComponent
     },
     {
+        // Rotas secundárias carregadas sob demanda: mantém o bundle inicial pequeno.
         path: 'filmes/:idCity',
-        component: FilmesComponent
+        loadComponent: () =>
+            import('./shared/pages/filmes/filmes.component').then((m) => m.FilmesComponent)
     },
     {
         path: 'filmes/:idCity/sessoes/:idMovie/:urlMovie',
-        component: SessionsComponent
+        loadComponent: () =>
+            import('./shared/pages/sessions/sessions.component').then((m) => m.SessionsComponent)
     }
 ];

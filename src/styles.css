@@ -1,8 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
 @import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+
 @plugin "daisyui";
 
+/*
+ * Fallback com métricas ajustadas: durante o swap o texto não desloca o layout.
+ * A fonte em si vem do Fontsource (eixo wght, subset latino via unicode-range).
+ */
+@font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial");
+    ascent-override: 90.2%;
+    descent-override: 22.5%;
+    line-gap-override: 0%;
+    size-adjust: 107.1%;
+}
+
 @theme {
-    --font-Inter: "Inter", sans-serif;
+    --font-Inter: "Inter Variable", "Inter Fallback", sans-serif;
+    --font-sans: "Inter Variable", "Inter Fallback", sans-serif;
+}
+
+/*
+ * O botão do daisyUI anima color/border-color/box-shadow, que não são compostos
+ * na GPU. Sem @layer para vencer a camada `utilities` do plugin; limitar a
+ * transição a transform/opacity evita o aviso "non-composited-animations".
+ */
+.btn {
+    transition-property: transform, opacity;
 }

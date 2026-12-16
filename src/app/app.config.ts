@@ -7,7 +7,6 @@ import {
   LOCALE_ID,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 
@@ -20,7 +19,9 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideHttpClient(withFetch()),
-    provideClientHydration(withEventReplay()),
+    // O app é publicado como SPA estática (RenderMode.Client), então a hidratação
+    // nunca é ativada. Não registrar `provideClientHydration` evita enviar
+    // hydration + event replay no bundle do cliente.
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

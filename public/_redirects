@@ -1,1 +1,4 @@
-/* /index.html 200
+# Cloudflare Pages ignora diretórios que começam com ponto (.well-known),
+# então o manifest ARD é publicado em /ard.json e reescrito para o caminho padrão.
+/.well-known/ard.json  /ard.json  200
+/*                     /index.html  200

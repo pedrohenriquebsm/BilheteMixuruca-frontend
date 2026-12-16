@@ -1,0 +1,27 @@
+# Bilhete Mixuruca
+
+Plataforma brasileira para encontrar sessões de cinema baratas: o usuário escolhe o estado e a cidade, vê os filmes em cartaz e consulta os horários e preços das sessões, sem taxa de serviço.
+
+## Como usar
+
+1. Acesse a [página inicial](https://bilhetemixuruca.pages.dev/) e selecione um estado.
+2. Escolha a cidade para ver os [filmes em cartaz](https://bilhetemixuruca.pages.dev/).
+3. Abra um filme para consultar as sessões disponíveis.
+
+## Recursos
+
+- [Página inicial](https://bilhetemixuruca.pages.dev/): seleção de estado e cidade.
+- [API de estados e cidades](https://bilhetemixuruca.20221002800645.workers.dev/api0/v0/states): JSON com os estados brasileiros, suas cidades e os IDs usados nas rotas de filmes e sessões.
+- [Manifesto ARD](https://bilhetemixuruca.pages.dev/.well-known/ard.json): descrição legível por agentes dos recursos públicos.
+- [Manifesto PWA](https://bilhetemixuruca.pages.dev/manifest.webmanifest): nome, ícones e cores do aplicativo instalável.
+
+## Rotas
+
+- `/` — escolha de estado e cidade.
+- `/filmes/:idCity` — filmes em cartaz na cidade.
+- `/filmes/:idCity/sessoes/:idMovie/:urlMovie` — sessões, horários e preços do filme.
+
+## Observações
+
+- Site em português (pt-BR); preços em BRL.
+- Aplicação de página única (SPA): as rotas são renderizadas no navegador.

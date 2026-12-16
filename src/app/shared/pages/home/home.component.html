@@ -17,7 +17,7 @@
         [(ngModel)]="estado"
         (ngModelChange)="onEstadoChange()"
       >
-        <option value="" disabled selected hidden>Selecione um estado</option>
+        <option value="" disabled selected hidden>{{ loading() ? 'Carregando estados...' : 'Selecione um estado' }}</option>
         @for (item of estados(); track item.uf) {
           <option [ngValue]="item.uf">{{ item.name }}</option>
         }
@@ -44,10 +44,6 @@
       </select>
     </div>
 
-    @if (loading()) {
-      <p class="text-sm opacity-70">Carregando estados e cidades...</p>
-    }
-
     @if (error()) {
       <div class="alert alert-error flex flex-col items-start gap-2">
         <span>{{ error() }}</span>
@@ -55,12 +51,14 @@
       </div>
     }
 
+    <!-- O rótulo muda no próprio botão (altura fixa em h-14), então nada é
+         inserido/removido do fluxo do formulário: zero layout shift. -->
     <button
       class="btn btn-primary rounded-2xl h-14 font-bold text-xl"
       [disabled]="form.invalid || loading()"
       type="submit"
     >
-      Buscar
+      {{ loading() ? 'Carregando...' : 'Buscar' }}
     </button>
   </form>
 </div>

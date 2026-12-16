@@ -1,0 +1,22 @@
+# Cabeçalhos de segurança (Cloudflare Pages).
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# CSP em Report-Only de propósito: o build do Angular injeta um handler inline
+# (onload="this.media='all'") no <link> da folha de estilos diferida; por isso a
+# exceção `script-src-attr 'unsafe-inline'` (blocos <script> inline continuam
+# proibidos). Valide no DevTools e então troque o nome do cabeçalho para
+# `Content-Security-Policy` para passar a bloquear de verdade.
+/*
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://bilhetemixuruca.20221002800645.workers.dev; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# Manifest ARD: precisa de CORS para os crawlers de descoberta.
+/.well-known/ard.json
+  Access-Control-Allow-Origin: *
+/ard.json
+  Access-Control-Allow-Origin: *
