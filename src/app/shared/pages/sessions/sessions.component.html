@@ -68,6 +68,55 @@
                 </select>
             </label>
 
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por horário">
+                <label class="flex items-center gap-2">
+                    <span class="text-sm font-semibold whitespace-nowrap">Horário:</span>
+                    <select
+                        class="select select-bordered w-full max-w-xs"
+                        [value]="timeFilterMode()"
+                        (change)="onTimeFilterModeChange($event)">
+                        <option value="none">Qualquer horário</option>
+                        <option value="from">A partir de</option>
+                        <option value="before">Antes de</option>
+                        <option value="between">Entre</option>
+                        <option value="exact">Horário específico</option>
+                    </select>
+                </label>
+
+                @if (timeFilterMode() !== 'none') {
+                    <label class="flex items-center gap-2">
+                        <span class="sr-only">
+                            @if (timeFilterMode() === 'from') {
+                                A partir de
+                            } @else if (timeFilterMode() === 'before') {
+                                Antes de
+                            } @else if (timeFilterMode() === 'between') {
+                                Horário inicial
+                            } @else {
+                                Horário
+                            }
+                        </span>
+                        <input
+                            type="time"
+                            class="input input-bordered w-auto"
+                            [value]="timeStart()"
+                            (change)="onTimeStartChange($event)" />
+                    </label>
+
+                    @if (timeFilterMode() === 'between') {
+                        <span class="text-sm opacity-70" aria-hidden="true">e</span>
+                        <label class="flex items-center gap-2">
+                            <span class="sr-only">Horário final</span>
+                            <input
+                                type="time"
+                                class="input input-bordered w-auto"
+                                [value]="timeEnd()"
+                                (change)="onTimeEndChange($event)" />
+                        </label>
+                    }
+                }
+            </div>
+
             @if (hasFilters()) {
                 <button type="button" class="btn btn-sm btn-outline" (click)="resetFilters()">
                     Limpar filtros

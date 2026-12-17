@@ -8,7 +8,13 @@ import { SessionDayView, SessionViewModel } from '../../interfaces/sessionsPaylo
 import { mapSessions } from '../../mappers/session.mapper';
 import { SessionService } from '../../services/session.service';
 import { TicketPriceService } from '../../services/ticket-price.service';
-import { formatUrlKeyAsTitle, TicketSelection } from '../../utils/ingresso.utils';
+import {
+  formatUrlKeyAsTitle,
+  isTimeFilterActive,
+  matchesTimeFilter,
+  TicketSelection,
+  TimeFilterMode,
+} from '../../utils/ingresso.utils';
 
 const PAGE_SIZE = 100;
 const PRICE_BATCH_SIZE = 8;
@@ -35,6 +41,9 @@ export class SessionsComponent {
   error = signal<string | null>(null);
   selectedDayKey = signal<string | null>(null);
   selectedTheaterId = signal<string | null>(null);
+  timeFilterMode = signal<TimeFilterMode>('none');
+  timeStart = signal('');
+  timeEnd = signal('');
   visibleCount = signal(PAGE_SIZE);
   readonly skeletons = Array.from({ length: 8 });
 
@@ -93,19 +102,27 @@ export class SessionsComponent {
     });
   });
 
+  readonly hasTimeFilter = computed(() =>
+    isTimeFilterActive(this.timeFilterMode(), this.timeStart(), this.timeEnd())
+  );
+
   /**
    * Sem filtros, a lista padrão mostra:
    * - as sessões candidatas (menor preço por cinema/dia);
    * - sessões esgotadas;
    * - sessões cujo preço já foi carregado por algum filtro.
    *
-   * Com filtro de dia e/ou cinema, mostra todas as sessões do recorte.
+   * Com filtro de dia, cinema e/ou horário, mostra todas as sessões do recorte.
    */
   readonly displayPool = computed(() => {
     const dayKey = this.selectedDayKey();
     const theaterId = this.selectedTheaterId();
+    const timeActive = this.hasTimeFilter();
+    const timeMode = this.timeFilterMode();
+    const timeStart = this.timeStart();
+    const timeEnd = this.timeEnd();
 
-    if (!dayKey && !theaterId) {
+    if (!dayKey && !theaterId && !timeActive) {
       const candidates = this.candidateIds();
       return this.todasSessoes().filter(
         (session) => candidates.has(session.id) || !session.enabled || session.priceLoaded
@@ -115,7 +132,8 @@ export class SessionsComponent {
     return this.todasSessoes().filter(
       (session) =>
         (!dayKey || session.dateKey === dayKey) &&
-        (!theaterId || session.theaterId === theaterId)
+        (!theaterId || session.theaterId === theaterId) &&
+        (!timeActive || matchesTimeFilter(session.time, timeMode, timeStart, timeEnd))
     );
   });
 
@@ -128,7 +146,10 @@ export class SessionsComponent {
   readonly hasMore = computed(() => this.filteredSessions().length > this.visibleCount());
 
   readonly hasFilters = computed(
-    () => this.selectedDayKey() !== null || this.selectedTheaterId() !== null
+    () =>
+      this.selectedDayKey() !== null ||
+      this.selectedTheaterId() !== null ||
+      this.hasTimeFilter()
   );
 
   readonly totalSessions = computed(() => this.filteredSessions().length);
@@ -145,6 +166,9 @@ export class SessionsComponent {
     this.candidateIds.set(new Set());
     this.selectedDayKey.set(null);
     this.selectedTheaterId.set(null);
+    this.timeFilterMode.set('none');
+    this.timeStart.set('');
+    this.timeEnd.set('');
     this.visibleCount.set(PAGE_SIZE);
     this.priceProgress.set({ done: 0, total: 0 });
     this.loadingPrices.set(false);
@@ -208,9 +232,38 @@ export class SessionsComponent {
     this.loadPricesForCurrentFilter();
   }
 
+  onTimeFilterModeChange(event: Event) {
+    const value = ((event.target as HTMLSelectElement | null)?.value ??
+      'none') as TimeFilterMode;
+    this.timeFilterMode.set(value);
+    if (value === 'none') {
+      this.timeStart.set('');
+      this.timeEnd.set('');
+    } else if (value !== 'between') {
+      this.timeEnd.set('');
+    }
+    this.visibleCount.set(PAGE_SIZE);
+    this.loadPricesForCurrentFilter();
+  }
+
+  onTimeStartChange(event: Event) {
+    this.timeStart.set((event.target as HTMLInputElement | null)?.value ?? '');
+    this.visibleCount.set(PAGE_SIZE);
+    this.loadPricesForCurrentFilter();
+  }
+
+  onTimeEndChange(event: Event) {
+    this.timeEnd.set((event.target as HTMLInputElement | null)?.value ?? '');
+    this.visibleCount.set(PAGE_SIZE);
+    this.loadPricesForCurrentFilter();
+  }
+
   resetFilters() {
     this.selectedDayKey.set(null);
     this.selectedTheaterId.set(null);
+    this.timeFilterMode.set('none');
+    this.timeStart.set('');
+    this.timeEnd.set('');
     this.visibleCount.set(PAGE_SIZE);
     this.loadPricesForCurrentFilter();
   }

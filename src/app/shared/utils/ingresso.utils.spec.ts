@@ -1,8 +1,11 @@
 import { Ticket } from '../interfaces/price.interface';
 import {
   classifyTicket,
+  isTimeFilterActive,
+  matchesTimeFilter,
   normalizeText,
   parsePrice,
+  parseTimeToMinutes,
   pickImageUrl,
   selectTicketPrices,
   uniqueStrings,
@@ -125,5 +128,34 @@ describe('ingresso.utils', () => {
       'Dublado',
       '3D',
     ]);
+  });
+
+  it('converte horário em minutos', () => {
+    expect(parseTimeToMinutes('14:30')).toBe(14 * 60 + 30);
+    expect(parseTimeToMinutes('9:05')).toBe(9 * 60 + 5);
+    expect(parseTimeToMinutes('14:30:00')).toBe(14 * 60 + 30);
+    expect(parseTimeToMinutes('')).toBeNull();
+    expect(parseTimeToMinutes('25:00')).toBeNull();
+  });
+
+  it('aplica filtro de horário nos modos suportados', () => {
+    expect(matchesTimeFilter('18:00', 'none', '')).toBe(true);
+    expect(matchesTimeFilter('18:00', 'from', '17:00')).toBe(true);
+    expect(matchesTimeFilter('16:00', 'from', '17:00')).toBe(false);
+    expect(matchesTimeFilter('16:59', 'before', '17:00')).toBe(true);
+    expect(matchesTimeFilter('17:00', 'before', '17:00')).toBe(false);
+    expect(matchesTimeFilter('17:00', 'exact', '17:00')).toBe(true);
+    expect(matchesTimeFilter('17:01', 'exact', '17:00')).toBe(false);
+    expect(matchesTimeFilter('15:30', 'between', '14:00', '16:00')).toBe(true);
+    expect(matchesTimeFilter('13:00', 'between', '14:00', '16:00')).toBe(false);
+    expect(matchesTimeFilter('15:00', 'between', '16:00', '14:00')).toBe(true);
+  });
+
+  it('considera filtro de horário ativo só quando completo', () => {
+    expect(isTimeFilterActive('none', '')).toBe(false);
+    expect(isTimeFilterActive('from', '')).toBe(false);
+    expect(isTimeFilterActive('from', '18:00')).toBe(true);
+    expect(isTimeFilterActive('between', '18:00', '')).toBe(false);
+    expect(isTimeFilterActive('between', '18:00', '20:00')).toBe(true);
   });
 });

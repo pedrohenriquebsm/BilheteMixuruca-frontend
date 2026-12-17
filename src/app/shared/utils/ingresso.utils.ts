@@ -162,3 +162,89 @@ export function uniqueStrings(values: Array<string | null | undefined>): string[
 
   return result;
 }
+
+/** Modos do filtro de horário na página de sessões. */
+export type TimeFilterMode = 'none' | 'from' | 'before' | 'between' | 'exact';
+
+/**
+ * Converte `HH:mm` ou `HH:mm:ss` em minutos desde meia-noite.
+ * Aceita hora com 1 ou 2 dígitos.
+ */
+export function parseTimeToMinutes(value?: string | null): number | null {
+  if (!value) {
+    return null;
+  }
+
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || hours > 23 || minutes > 59) {
+    return null;
+  }
+
+  return hours * 60 + minutes;
+}
+
+/**
+ * Indica se o horário da sessão passa no filtro.
+ * Com modo incompleto (sem horário preenchido), não filtra.
+ */
+export function matchesTimeFilter(
+  sessionTime: string,
+  mode: TimeFilterMode,
+  start: string,
+  end = ''
+): boolean {
+  if (mode === 'none') {
+    return true;
+  }
+
+  const startMinutes = parseTimeToMinutes(start);
+  if (startMinutes === null) {
+    return true;
+  }
+
+  const sessionMinutes = parseTimeToMinutes(sessionTime);
+  if (sessionMinutes === null) {
+    return false;
+  }
+
+  switch (mode) {
+    case 'from':
+      return sessionMinutes >= startMinutes;
+    case 'before':
+      return sessionMinutes < startMinutes;
+    case 'exact':
+      return sessionMinutes === startMinutes;
+    case 'between': {
+      const endMinutes = parseTimeToMinutes(end);
+      if (endMinutes === null) {
+        return true;
+      }
+      const lo = Math.min(startMinutes, endMinutes);
+      const hi = Math.max(startMinutes, endMinutes);
+      return sessionMinutes >= lo && sessionMinutes <= hi;
+    }
+    default:
+      return true;
+  }
+}
+
+/** True quando o filtro de horário está completo e deve ser aplicado. */
+export function isTimeFilterActive(
+  mode: TimeFilterMode,
+  start: string,
+  end = ''
+): boolean {
+  if (mode === 'none' || parseTimeToMinutes(start) === null) {
+    return false;
+  }
+  if (mode === 'between' && parseTimeToMinutes(end) === null) {
+    return false;
+  }
+  return true;
+}
