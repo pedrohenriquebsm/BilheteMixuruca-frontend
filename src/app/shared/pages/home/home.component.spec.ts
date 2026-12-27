@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { State } from '../../interfaces/state.interface';
 
@@ -133,6 +133,26 @@ describe('HomeComponent', () => {
     expect(instance.geoError()).toContain('negada');
     expect(instance.locating()).toBeFalse();
     expect(instance.estado()).toBe('');
+  });
+
+  it('navigates to the city page when the form is submitted', async () => {
+    httpMock.expectOne(STATES_URL).flush(states);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const instance = component as any;
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+    instance.onEstadoChange('SP');
+    instance.onCidadeChange('2');
+    fixture.detectChanges();
+
+    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+    const event = new Event('submit', { cancelable: true });
+    form.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBeTrue();
+    expect(navigateSpy).toHaveBeenCalledWith(['/filmes', '2']);
   });
 
   it('does not submit without a valid state/city', async () => {

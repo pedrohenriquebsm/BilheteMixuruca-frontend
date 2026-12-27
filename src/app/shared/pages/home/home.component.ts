@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { City } from '../../interfaces/city.interface';
@@ -25,7 +26,7 @@ const STATES_TTL_MS = 12 * 60 * 60 * 1000;
 
 @Component({
   selector: 'app-home',
-  imports: [SearchableSelectComponent],
+  imports: [FormsModule, SearchableSelectComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
