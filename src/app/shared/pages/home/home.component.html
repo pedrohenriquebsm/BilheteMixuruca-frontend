@@ -1,64 +1,224 @@
-<div class="flex gap-2 flex-col h-full items-center justify-center text-center">
-  <div>
-    <p class="inline">Bem-vindo ao </p>
-    <h1 class="text-nowrap inline overline font-bold text-2xl">Bilhete Mixuruca</h1>
+<div class="mx-auto flex max-w-4xl flex-col items-center gap-8 py-2 sm:py-6">
+  <div class="flex flex-col items-center gap-3 text-center">
+    <span
+      class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-primary"
+    >
+      <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+      Bem-vindo ao
+    </span>
+    <h1 class="text-4xl font-extrabold tracking-tight text-base-content sm:text-5xl">
+      Bilhete <span class="text-primary">Mixuruca</span>
+    </h1>
+    <p class="max-w-xl text-base text-muted sm:text-lg">
+      Encontre sessões de cinema baratas na sua cidade, sem taxa de serviço.
+    </p>
   </div>
 
-  <form class="flex flex-col p-2 gap-8 w-full max-w-2xl" (ngSubmit)="onSubmit()" #form="ngForm">
-    <div class="flex flex-col gap-3">
-      <label for="estados" class="fieldset-legend text-base dark:text-[#E9C7FF] text-[#8e06e8]">
-        Escolha o estado a seguir
-      </label>
-      <select
-        class="select appearance-none outline-0 dark:text-white text-black w-full"
-        required
-        name="estados"
-        id="estados"
-        [(ngModel)]="estado"
-        (ngModelChange)="onEstadoChange()"
+  <ul class="flex flex-wrap justify-center gap-2 text-sm" aria-label="Destaques">
+    <li
+      class="inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100/80 px-3 py-1.5 font-medium text-base-content/90 shadow-sm"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="h-4 w-4 text-primary"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       >
-        <option value="" disabled selected hidden>{{ loading() ? 'Carregando estados...' : 'Selecione um estado' }}</option>
-        @for (item of estados(); track item.uf) {
-          <option [ngValue]="item.uf">{{ item.name }}</option>
-        }
-      </select>
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      Sem taxa de serviço
+    </li>
+    <li
+      class="inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100/80 px-3 py-1.5 font-medium text-base-content/90 shadow-sm"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="h-4 w-4 text-primary"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4Z" />
+        <path d="M13 5v14" />
+      </svg>
+      Bilheteria/totem
+    </li>
+    <li
+      class="inline-flex items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100/80 px-3 py-1.5 font-medium text-base-content/90 shadow-sm"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="h-4 w-4 text-primary"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      </svg>
+      Favoritos e alertas
+    </li>
+  </ul>
 
-      <label for="cidades" class="fieldset-legend text-base dark:text-[#E9C7FF] text-[#8e06e8]">
-        Escolha a cidade
-      </label>
-      <select
-        class="select appearance-none outline-0 dark:text-white text-black w-full"
-        required
-        name="cidades"
-        id="cidades"
-        [(ngModel)]="cidade"
-      >
-        <option value="" disabled selected hidden>Selecione uma cidade</option>
-        @for (item of estados(); track item.uf) {
-          @if (item.uf === estado) {
-            @for (city of item.cities ?? []; track city.id) {
-              <option [ngValue]="city.id">{{ city.name }}</option>
-            }
-          }
-        }
-      </select>
+  <form class="surface-panel flex w-full flex-col gap-5 p-5 sm:p-8" (ngSubmit)="onSubmit()" novalidate>
+    <div class="grid gap-4 text-left sm:grid-cols-2">
+      <div class="flex min-w-0 flex-col gap-1.5">
+        <label for="estado-select" class="text-sm font-semibold text-base-content">
+          Escolha o estado a seguir
+        </label>
+        <app-searchable-select
+          inputId="estado-select"
+          [options]="stateOptions()"
+          [value]="estado()"
+          [loading]="loading()"
+          [ariaLabel]="'Estado'"
+          [placeholder]="loading() ? 'Carregando estados...' : 'Selecione um estado'"
+          [emptyMessage]="'Estado não encontrado'"
+          (valueChange)="onEstadoChange($event)"
+        />
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-1.5">
+        <label for="cidade-select" class="text-sm font-semibold text-base-content">
+          Escolha a cidade
+        </label>
+        <app-searchable-select
+          inputId="cidade-select"
+          [options]="cityOptions()"
+          [value]="cidade()"
+          [disabled]="!estado()"
+          [loading]="loading()"
+          [ariaLabel]="'Cidade'"
+          [placeholder]="estado() ? 'Digite para buscar a cidade' : 'Escolha um estado primeiro'"
+          [emptyMessage]="'Cidade não encontrada'"
+          (valueChange)="onCidadeChange($event)"
+        />
+      </div>
     </div>
 
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <button
+          type="button"
+          class="btn btn-outline btn-sm min-h-11 rounded-full"
+          [disabled]="loading() || locating() || estados().length === 0"
+          (click)="locate()"
+        >
+          @if (locating()) {
+            <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+            Localizando...
+          } @else {
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            Usar minha localização
+          }
+        </button>
+        <p class="text-xs text-muted">
+          A localização é usada apenas neste dispositivo para sugerir a cidade mais próxima.
+        </p>
+      </div>
+
+      @if (geoMessage()) {
+        <p class="text-sm font-medium text-success" role="status">{{ geoMessage() }}</p>
+      }
+      @if (geoError()) {
+        <p class="text-sm font-medium text-error" role="alert">{{ geoError() }}</p>
+      }
+    </div>
+
+    @if (staleAt() !== null) {
+      <div
+        class="alert alert-warning flex flex-col items-start gap-2 text-left text-sm sm:flex-row sm:items-center sm:justify-between"
+        role="status"
+      >
+        <span>Sem conexão — mostrando dados salvos em {{ savedAtLabel() }}.</span>
+        <button type="button" class="btn btn-sm min-h-10" (click)="load()">
+          Tentar novamente
+        </button>
+      </div>
+    }
+
     @if (error()) {
-      <div class="alert alert-error flex flex-col items-start gap-2">
+      <div
+        class="alert alert-error flex flex-col items-start gap-2 text-left text-sm sm:flex-row sm:items-center sm:justify-between"
+        role="alert"
+      >
         <span>{{ error() }}</span>
-        <button type="button" class="btn btn-sm" (click)="load()">Tentar novamente</button>
+        <button type="button" class="btn btn-sm min-h-10" (click)="load()">
+          Tentar novamente
+        </button>
       </div>
     }
 
     <!-- O rótulo muda no próprio botão (altura fixa em h-14), então nada é
          inserido/removido do fluxo do formulário: zero layout shift. -->
     <button
-      class="btn btn-primary rounded-2xl h-14 font-bold text-xl"
-      [disabled]="form.invalid || loading()"
+      class="btn btn-primary h-14 w-full rounded-2xl text-base font-bold shadow-glow sm:text-lg"
+      [disabled]="!estado() || !cidade() || loading() || submitting()"
       type="submit"
     >
+      @if (loading() || submitting()) {
+        <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+      }
       {{ loading() ? 'Carregando...' : 'Buscar' }}
     </button>
   </form>
+
+  @if (recentCities().length > 0) {
+    <section
+      class="flex w-full flex-col items-center gap-3"
+      aria-labelledby="recent-cities-title"
+    >
+      <h2
+        id="recent-cities-title"
+        class="text-xs font-semibold uppercase tracking-[0.16em] text-muted"
+      >
+        Cidades recentes
+      </h2>
+      <ul class="flex flex-wrap justify-center gap-2">
+        @for (city of recentCities(); track city.id) {
+          <li
+            class="flex items-center overflow-hidden rounded-full border border-base-300/80 bg-base-100 text-sm shadow-sm"
+          >
+            <button
+              type="button"
+              class="flex items-center gap-1.5 px-3.5 py-2 font-medium transition-colors hover:bg-base-200"
+              (click)="openRecent(city)"
+            >
+              {{ city.name }}
+              <span class="text-xs text-muted">{{ city.uf }}</span>
+            </button>
+            <button
+              type="button"
+              class="border-l border-base-300/70 px-2.5 py-2 text-xs text-muted transition-colors hover:bg-base-200 hover:text-base-content"
+              [attr.aria-label]="'Remover ' + city.name + ' das cidades recentes'"
+              (click)="removeRecent(city.id, $event)"
+            >
+              ✕
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 </div>

@@ -1,3 +1,61 @@
-<main class="dark:text-[#E9C7FF] text-[#8e06e8] font-Inter font-medium text-xl p-3 h-dvh">
+<div class="app-backdrop flex min-h-dvh flex-col font-Inter text-base text-base-content antialiased">
+  <a
+    href="#conteudo-principal"
+    class="sr-only-focusable fixed left-3 top-3 z-[80] rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content shadow-lg"
+  >
+    Pular para o conteúdo
+  </a>
+
+  <app-header />
+
+  <div class="sr-only" aria-live="polite" aria-atomic="true">{{ a11y.announcement() }}</div>
+
+  <app-offline-banner />
+
+  <main
+    id="conteudo-principal"
+    tabindex="-1"
+    class="page-container flex-1 py-6 outline-none sm:py-8"
+  >
     <router-outlet />
-</main>
+  </main>
+
+  <footer class="mt-10 border-t border-base-300/70 bg-base-100/60">
+    <div
+      class="page-container flex flex-col items-center gap-1.5 py-6 text-center text-sm text-muted sm:flex-row sm:justify-between sm:text-left"
+    >
+      <p>Preços de bilheteria/totem, sem taxa de serviço.</p>
+      <div class="flex items-center gap-3">
+        <a class="link-hover link font-medium" routerLink="/privacidade">Privacidade</a>
+        <span aria-hidden="true" class="text-base-300">·</span>
+        <span>Bilhete Mixuruca</span>
+      </div>
+    </div>
+  </footer>
+
+  <app-toast-container />
+  <app-consent-banner />
+
+  @if (update.updateAvailable()) {
+    <div
+      class="fixed inset-x-0 top-4 z-[75] mx-auto flex w-[92%] max-w-md items-center justify-between gap-3 rounded-2xl border border-base-300/70 bg-base-100/95 px-4 py-3 text-sm text-base-content shadow-soft backdrop-blur-md"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="font-medium">Nova versão disponível.</span>
+      <div class="flex shrink-0 items-center gap-1">
+        <button type="button" class="btn btn-primary btn-sm min-h-10" (click)="applyUpdate()">
+          Atualizar
+        </button>
+        <button
+          type="button"
+          class="btn btn-square btn-ghost btn-sm"
+          aria-label="Dispensar aviso de atualização"
+          (click)="dismissUpdate()"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+  }
+</div>

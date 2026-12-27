@@ -1,27 +1,35 @@
 # Bilhete Mixuruca
 
-Plataforma brasileira para encontrar sessões de cinema baratas: o usuário escolhe o estado e a cidade, vê os filmes em cartaz e consulta os horários e preços das sessões, sem taxa de serviço.
+Plataforma brasileira para encontrar sessões de cinema baratas: o usuário escolhe o estado e a cidade, vê os filmes em cartaz, em breve e em pré-venda, consulta detalhes, sessões, horários e preços de bilheteria sem taxa de serviço, e pode salvar favoritos com avisos de queda de preço.
 
 ## Como usar
 
-1. Acesse a [página inicial](https://bilhetemixuruca.pages.dev/) e selecione um estado.
-2. Escolha a cidade para ver os [filmes em cartaz](https://bilhetemixuruca.pages.dev/).
-3. Abra um filme para consultar as sessões disponíveis.
+1. Acesse a [página inicial](https://bilhetemixuruca.pages.dev/) e selecione um estado e uma cidade (ou use "Usar minha localização", processada apenas no dispositivo).
+2. Veja os [filmes em cartaz](https://bilhetemixuruca.pages.dev/) na cidade, com abas "Em cartaz", "Em breve" e "Pré-venda", busca por título e detalhes do filme.
+3. Abra um filme para consultar as sessões, filtrar por dia, cinema, horário, idioma, formato e ordenar por preço, horário ou cinema.
+4. Salve filmes em [Meus favoritos](https://bilhetemixuruca.pages.dev/favoritos) para acompanhar o menor preço observado e, opcionalmente, ativar notificações de queda de preço.
 
 ## Recursos
 
-- [Página inicial](https://bilhetemixuruca.pages.dev/): seleção de estado e cidade.
+- [Página inicial](https://bilhetemixuruca.pages.dev/): seleção de estado e cidade com busca, cidades recentes e geolocalização local.
+- [Meus favoritos](https://bilhetemixuruca.pages.dev/favoritos): filmes salvos, preço observado e avisos de preço (dados locais; notificações exigem permissão).
+- [Privacidade](https://bilhetemixuruca.pages.dev/privacidade): dados salvos no dispositivo, consentimento de análises, localização, notificações e direitos LGPD.
 - [API de estados e cidades](https://bilhetemixuruca.20221002800645.workers.dev/api0/v0/states): JSON com os estados brasileiros, suas cidades e os IDs usados nas rotas de filmes e sessões.
+- [Sitemap](https://bilhetemixuruca.pages.dev/sitemap.xml): URLs públicas de cidades.
 - [Manifesto ARD](https://bilhetemixuruca.pages.dev/.well-known/ard.json): descrição legível por agentes dos recursos públicos.
-- [Manifesto PWA](https://bilhetemixuruca.pages.dev/manifest.webmanifest): nome, ícones e cores do aplicativo instalável.
+- [Manifesto PWA](https://bilhetemixuruca.pages.dev/manifest.webmanifest): nome, ícones, atalhos e cores do aplicativo instalável.
 
 ## Rotas
 
 - `/` — escolha de estado e cidade.
-- `/filmes/:idCity` — filmes em cartaz na cidade.
-- `/filmes/:idCity/sessoes/:idMovie/:urlMovie` — sessões, horários e preços do filme.
+- `/filmes/:idCity` — filmes em cartaz, em breve e em pré-venda na cidade; aceita `?q=` (busca) e `?aba=emBreve|preVenda|emCartaz`.
+- `/filmes/:idCity/sessoes/:idMovie/:urlMovie` — sessões, detalhes do filme, horários e preços; filtros compartilháveis via `?dia=YYYY-MM-DD&cinema=ID&horario=from|before|between|exact&de=HH:mm&ate=HH:mm&idioma=dublado|legendado|original&formato=...&ordem=preco|horario|cinema&agora=1&todas=1&sessao=ID`.
+- `/favoritos` — filmes salvos e avisos de preço (não indexar).
+- `/privacidade` — política de privacidade e preferência de análises.
 
 ## Observações
 
-- Site em português (pt-BR); preços em BRL.
-- Aplicação de página única (SPA): as rotas são renderizadas no navegador.
+- Site em português (pt-BR); preços de bilheteria/totem em BRL, sem taxa de serviço (nunca são exibidos totais com taxa).
+- Aplicação de página única (SPA): as rotas são renderizadas no navegador; metadados para robôs de pré-visualização são injetados por Cloudflare Pages Functions.
+- Funciona offline com dados salvos temporariamente no dispositivo; preços não são persistidos para evitar exibição de valores desatualizados.
+- Análises de navegação e monitoramento de erros são opcionais e só são ativados com consentimento (LGPD).

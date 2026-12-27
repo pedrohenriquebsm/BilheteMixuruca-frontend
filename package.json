@@ -9,6 +9,7 @@
     "postbuild": "node copy-index.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
     "serve:ssr:BilheteMixuruca": "node dist/bilhete-mixuruca/server/server.mjs"
   },
   "private": true,

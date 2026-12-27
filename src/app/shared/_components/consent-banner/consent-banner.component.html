@@ -1,0 +1,42 @@
+@if (hasAnalytics && !consent.decided()) {
+  <div
+    class="fixed inset-x-0 bottom-0 z-[60] p-3 sm:p-4"
+    role="region"
+    aria-label="Aviso de privacidade e cookies"
+  >
+    <div
+      class="surface-panel mx-auto flex max-w-4xl flex-col gap-3 border-primary/20 bg-base-100/95 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="flex items-start gap-3">
+        <span
+          class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:flex"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="h-4.5 w-4.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z" />
+          </svg>
+        </span>
+        <p class="text-sm leading-snug text-base-content/90">
+          Usamos dados anônimos de navegação para melhorar o app. Você pode aceitar ou recusar.
+          <a class="link link-primary font-semibold" routerLink="/privacidade">Saiba mais</a>
+        </p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+        <button type="button" class="btn btn-outline btn-sm min-h-10 rounded-full" (click)="deny()">
+          Recusar
+        </button>
+        <button type="button" class="btn btn-primary btn-sm min-h-10 rounded-full" (click)="accept()">
+          Aceitar
+        </button>
+      </div>
+    </div>
+  </div>
+}

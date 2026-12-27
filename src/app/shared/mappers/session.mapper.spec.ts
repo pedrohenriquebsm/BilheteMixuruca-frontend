@@ -99,5 +99,98 @@ describe('mapSessions', () => {
     expect(session?.priceHint).toBe(57);
     expect(session?.fullPrice).toBeNull();
     expect(session?.priceLoaded).toBeFalse();
+    expect(session?.priceStatus).toBe('idle');
+  });
+
+  it('mapeia idioma, endereço, geolocalização e site do cinema', () => {
+    const dayWithTheater: DiaDaSemana[] = [
+      {
+        date: '2026-12-27',
+        dateFormatted: '27/12',
+        dayOfWeek: 'domingo',
+        isToday: false,
+        theaters: [
+          {
+            id: '100',
+            name: 'Cinema Central',
+            siteURL: 'https://cinema.example',
+            address: 'Rua A',
+            number: '10',
+            addressComplement: 'Loja 2',
+            neighborhood: 'Centro',
+            cityName: 'São Paulo',
+            uf: 'SP',
+            geolocation: { lat: -23.5, lng: -46.6 },
+            rooms: [
+              {
+                name: 'Sala 1',
+                sessions: [
+                  {
+                    id: 's10',
+                    defaultSector: 'sec',
+                    siteURL: 'https://checkout.example/s10',
+                    enabled: true,
+                    types: [{ name: 'Legendado', alias: 'LEG', display: true }],
+                    date: {
+                      localDate: '2026-12-27T18:00:00-03:00',
+                      hour: '18:00',
+                      dayOfWeek: 'domingo',
+                      dayAndMonth: '27/12',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const [session] = mapSessions(dayWithTheater).sessions;
+    expect(session.theaterAddress).toBe('Rua A, 10 - Loja 2 - Centro - São Paulo/SP');
+    expect(session.theaterSiteUrl).toBe('https://cinema.example');
+    expect(session.theaterLat).toBe(-23.5);
+    expect(session.theaterLng).toBe(-46.6);
+    expect(session.language).toBe('Legendado');
+    expect(session.languageKind).toBe('legendado');
+    expect(session.room).toBe('Sala 1');
+    expect(session.buyUrl).toBe('https://checkout.example/s10');
+    expect(session.sectionId).toBe('sec');
+  });
+
+  it('marca preço indisponível quando a sessão não tem setor', () => {
+    const noSector: DiaDaSemana[] = [
+      {
+        date: '2026-12-27',
+        dateFormatted: '27/12',
+        dayOfWeek: 'domingo',
+        theaters: [
+          {
+            id: '1',
+            name: 'Cinema',
+            rooms: [
+              {
+                name: 'Sala 1',
+                sessions: [
+                  {
+                    id: 's20',
+                    defaultSector: null,
+                    enabled: true,
+                    date: {
+                      localDate: '2026-12-27T19:00:00-03:00',
+                      hour: '19:00',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const [session] = mapSessions(noSector).sessions;
+    expect(session.sectionId).toBeNull();
+    expect(session.priceStatus).toBe('unavailable');
   });
 });

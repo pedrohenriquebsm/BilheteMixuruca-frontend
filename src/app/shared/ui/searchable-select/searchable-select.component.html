@@ -1,0 +1,80 @@
+<div class="relative w-full">
+  <div class="relative">
+    <input
+      [id]="inputId()"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      class="input input-bordered w-full pr-9 text-base"
+      [class.input-disabled]="disabled() || loading()"
+      [value]="displayValue()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled() || loading()"
+      [attr.aria-label]="ariaLabel()"
+      aria-autocomplete="list"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="listboxId"
+      [attr.aria-activedescendant]="activeOptionId()"
+      (focus)="onFocus()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      (blur)="onBlur()"
+    />
+
+    @if (loading()) {
+      <span
+        class="loading loading-spinner loading-sm absolute right-3 top-1/2 -translate-y-1/2 text-primary"
+        aria-hidden="true"
+      ></span>
+    } @else if (value() && !disabled()) {
+      <button
+        type="button"
+        class="btn btn-circle btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2"
+        aria-label="Limpar seleção"
+        tabindex="-1"
+        (mousedown)="$event.preventDefault()"
+        (click)="clear()"
+      >
+        ✕
+      </button>
+    }
+  </div>
+
+  @if (open()) {
+    <ul
+      [id]="listboxId"
+      role="listbox"
+      class="absolute z-50 mt-1.5 max-h-64 w-full overflow-auto rounded-2xl border border-base-300/80 bg-base-100 p-1.5 text-base text-base-content shadow-soft"
+    >
+      @if (filtered().length === 0) {
+        <li class="px-3 py-2.5 text-sm text-muted" role="presentation">
+          {{ emptyMessage() }}
+        </li>
+      }
+      @for (option of filtered(); track option.value; let idx = $index) {
+        <li
+          [id]="searchId + '-opt-' + idx"
+          role="option"
+          [attr.aria-selected]="option.value === value()"
+          class="search-option flex cursor-pointer flex-col gap-0.5 px-3 py-2.5"
+          [class.is-active]="idx === activeIndex()"
+          (mousedown)="$event.preventDefault()"
+          (mouseenter)="activeIndex.set(idx)"
+          (click)="choose(option)"
+        >
+          <span class="text-sm font-semibold">{{ option.label }}</span>
+          @if (option.hint) {
+            <span
+              class="text-xs"
+              [class.text-muted]="idx !== activeIndex()"
+              [class.text-primary-content]="idx === activeIndex()"
+            >
+              {{ option.hint }}
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

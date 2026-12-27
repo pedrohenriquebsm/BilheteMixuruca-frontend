@@ -1,6 +1,6 @@
 import { Image } from '../interfaces/image.interface';
 import { Ticket, TicketsResponse } from '../interfaces/price.interface';
-import { SessionPriceKind } from '../interfaces/sessionsPayload.interface';
+import type { SessionPriceKind } from '../interfaces/sessionsPayload.interface';
 
 export const POSTER_PLACEHOLDER = '/poster-placeholder.svg';
 
@@ -248,3 +248,124 @@ export function isTimeFilterActive(
   }
   return true;
 }
+
+export type LanguageKind = 'dublado' | 'legendado' | 'original';
+
+export function languageKindFromLabel(label?: string | null): LanguageKind | null {
+  const normalized = normalizeText(label);
+  if (!normalized) {
+    return null;
+  }
+  if (normalized.includes('dubl')) {
+    return 'dublado';
+  }
+  if (normalized.includes('leg')) {
+    return 'legendado';
+  }
+  if (normalized.includes('original')) {
+    return 'original';
+  }
+  return null;
+}
+
+export function isLanguageLabel(label?: string | null): boolean {
+  return languageKindFromLabel(label) !== null;
+}
+
+export function languageKindLabel(kind: LanguageKind): string {
+  switch (kind) {
+    case 'dublado':
+      return 'Dublado';
+    case 'legendado':
+      return 'Legendado';
+    case 'original':
+      return 'Original';
+  }
+}
+
+/** Formata o `contentRating` da API ("14 anos", "A12", "Livre", "L"). */
+export function formatContentRating(value?: string | null): string | null {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (trimmed === 'L') {
+    return 'Livre';
+  }
+  const aRating = /^A(\d+)$/i.exec(trimmed);
+  if (aRating) {
+    return `${aRating[1]} anos`;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return `${trimmed} anos`;
+  }
+  return trimmed;
+}
+
+/** Formata `duration` da API ("165" minutos ou texto já formatado). */
+export function formatDurationMinutes(duration?: string | number | null): string | null {
+  if (duration === null || duration === undefined) {
+    return null;
+  }
+  const trimmed = String(duration).trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    const total = Number(trimmed);
+    if (total <= 0) {
+      return null;
+    }
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    if (hours === 0) {
+      return `${minutes}min`;
+    }
+    return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}min`;
+  }
+  return trimmed;
+}
+
+export interface TheaterAddressParts {
+  address?: string | null;
+  number?: string | null;
+  addressComplement?: string | null;
+  neighborhood?: string | null;
+  cityName?: string | null;
+  uf?: string | null;
+}
+
+export function composeTheaterAddress(parts: TheaterAddressParts): string {
+  const street = [parts.address?.trim(), parts.number?.trim()].filter(Boolean).join(', ');
+  const complement = parts.addressComplement?.trim();
+  const neighborhood = parts.neighborhood?.trim();
+  const city = [parts.cityName?.trim(), parts.uf?.trim()].filter(Boolean).join('/');
+  return [street, complement, neighborhood, city].filter(Boolean).join(' - ');
+}
+
+export function buildMapsUrl(query: string): string | null {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return null;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+}
+
+export function getMinSessionPrice(session: {
+  fullPrice: number | null;
+  fromPrice: number | null;
+}): number | null {
+  return session.fullPrice ?? session.fromPrice ?? null;
+}
+
+export function formatBrl(value: number): string {
+  try {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(value);
+  } catch {
+    return `R$ ${value.toFixed(2)}`;
+  }
+}
+

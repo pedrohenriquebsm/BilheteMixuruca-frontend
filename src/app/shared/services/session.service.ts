@@ -5,6 +5,18 @@ import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { DiaDaSemana } from '../interfaces/diadasemana.interface';
 import { Event } from '../interfaces/event.interface';
+import { CachedValue, readCacheAnyAge, writeCache } from '../utils/storage';
+
+export function sessionsCacheKey(idCity: string, idMovie: string): string {
+  return `bm:cache:sessions:${idCity}:${idMovie}`;
+}
+
+export function readCachedSessions(
+  idCity: string,
+  idMovie: string
+): CachedValue<DiaDaSemana[]> | null {
+  return readCacheAnyAge<DiaDaSemana[]>(sessionsCacheKey(idCity, idMovie));
+}
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +40,13 @@ export class SessionService {
       )
       .pipe(
         // 204 No Content chega como corpo vazio.
-        map((response) => response ?? []),
+        map((response) => {
+          const days = response ?? [];
+          if (idCity && idMovie) {
+            writeCache(sessionsCacheKey(idCity, idMovie), days);
+          }
+          return days;
+        }),
         catchError((error: unknown) => {
           if (error instanceof HttpErrorResponse) {
             if (error.status === 404) {

@@ -1,46 +1,244 @@
-<div class="flex flex-col gap-4">
-  <div class="flex flex-col gap-1">
-    <h1 class="text-3xl">Filmes em cartaz</h1>
-    <p class="text-sm opacity-70">Preços de bilheteria/totem, sem taxa de serviço.</p>
+<div class="flex flex-col gap-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-1.5">
+      <span class="eyebrow">Catálogo</span>
+      <h1 class="text-3xl font-extrabold tracking-tight text-base-content sm:text-4xl">
+        Filmes em cartaz
+      </h1>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+        @if (cityResolved(); as city) {
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 font-medium text-primary"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {{ city.name }} ({{ city.uf }})
+          </span>
+          <a class="link-hover link font-medium text-muted" routerLink="/">Trocar cidade</a>
+        }
+      </div>
+      <p class="text-sm text-muted">Preços de bilheteria/totem, sem taxa de serviço.</p>
+    </div>
   </div>
 
   @if (loading()) {
-    <span class="flex justify-center p-10">
-      <span
-        aria-label="Carregando filmes"
-        class="loading loading-dots loading-xl text-black dark:text-white"
-      ></span>
-    </span>
-    <ul class="grid gap-5 p-2 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-      @for (item of skeletons; track $index) {
-        <li>
-          <div class="flex w-full flex-col gap-2">
-            <div class="skeleton h-80 w-full"></div>
-            <div class="skeleton h-12 w-full"></div>
-          </div>
-        </li>
-      }
-    </ul>
-  } @else if (error()) {
-    <div class="alert alert-error flex flex-col items-start gap-2">
-      <span>{{ error() }}</span>
-      <button type="button" class="btn btn-sm" (click)="load()">Tentar novamente</button>
+    <div class="flex flex-col gap-4">
+      <span class="flex justify-center py-4">
+        <span aria-label="Carregando filmes" class="loading loading-dots loading-xl text-primary"></span>
+      </span>
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5">
+        @for (item of skeletons; track $index) {
+          <li>
+            <div class="surface-panel flex w-full flex-col gap-3 p-3">
+              <div class="skeleton aspect-[2/3] w-full rounded-2xl"></div>
+              <div class="skeleton h-5 w-4/5"></div>
+              <div class="skeleton h-4 w-1/2"></div>
+              <div class="skeleton h-10 w-full"></div>
+            </div>
+          </li>
+        }
+      </ul>
     </div>
-  } @else if (filmes().length === 0) {
-    <div class="alert">
-      <span>Nenhum filme em cartaz nesta cidade no momento.</span>
+  } @else if (error()) {
+    <div class="alert alert-error flex flex-col items-start gap-2 text-sm" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-sm min-h-10" (click)="load()">Tentar novamente</button>
     </div>
   } @else {
-    <ul class="grid gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-      @for (item of filmes(); track item.id) {
-        <li>
-          <app-movie-poster
-            [name]="item.title"
-            [urlImage]="item.posterUrl"
-            [link]="['/filmes', idCity, 'sessoes', item.id, item.urlKey]"
-          ></app-movie-poster>
-        </li>
+    @if (staleAt() !== null) {
+      <div
+        class="alert alert-warning flex flex-col items-start gap-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+        role="status"
+      >
+        <span>Sem conexão — mostrando a última lista salva.</span>
+        <button type="button" class="btn btn-sm min-h-10" (click)="load()">Tentar novamente</button>
+      </div>
+    }
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      @if (tabs().length > 1) {
+        <nav
+          class="flex w-full flex-wrap gap-1 rounded-2xl border border-base-300/70 bg-base-200/70 p-1.5 sm:w-auto"
+          aria-label="Categorias de filmes"
+        >
+          @for (tab of tabs(); track tab.id) {
+            <button
+              type="button"
+              class="btn btn-sm min-h-10 flex-1 rounded-xl border-0 shadow-none sm:flex-none"
+              [class.btn-primary]="activeTab() === tab.id"
+              [class.btn-ghost]="activeTab() !== tab.id"
+              [attr.aria-pressed]="activeTab() === tab.id"
+              (click)="selectTab(tab.id)"
+            >
+              {{ tab.label }} ({{ tab.events.length }})
+            </button>
+          }
+        </nav>
       }
-    </ul>
+
+      <div class="relative w-full sm:max-w-xs">
+        <label for="movie-search" class="sr-only">Buscar filme pelo título</label>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          id="movie-search"
+          type="search"
+          class="input input-bordered w-full pl-9 pr-10 text-base"
+          placeholder="Buscar filme..."
+          [value]="query()"
+          (input)="onQueryInput($event)"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="btn btn-circle btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2"
+            aria-label="Limpar busca"
+            (click)="clearQuery()"
+          >
+            ✕
+          </button>
+        }
+      </div>
+    </div>
+
+    <p class="text-sm text-muted" aria-live="polite">
+      @if (query()) {
+        {{ activeMovies().length }} filme(s) encontrado(s) para "{{ query() }}"
+      } @else {
+        {{ activeMovies().length }} filme(s) nesta seção
+      }
+    </p>
+
+    @if (activeMovies().length === 0) {
+      <div class="surface-panel flex flex-col items-center gap-3 px-6 py-12 text-center">
+        <span
+          class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z" />
+            <path d="m9 13 2 2 4-4" />
+          </svg>
+        </span>
+        @if (query()) {
+          <p class="text-base font-medium">Nenhum filme encontrado para "{{ query() }}".</p>
+          <button type="button" class="btn btn-primary btn-sm min-h-10" (click)="clearQuery()">
+            Limpar busca
+          </button>
+        } @else {
+          <p class="text-base font-medium">Nenhum filme em cartaz nesta cidade no momento.</p>
+        }
+      </div>
+    } @else {
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-5 sm:gap-6">
+        @for (item of activeMovies(); track item.id) {
+          <li class="flex">
+            <article
+              class="group flex h-full w-full flex-col rounded-3xl border border-base-300/80 bg-base-100 p-3 shadow-sm transition-transform duration-200 focus-within:ring-2 focus-within:ring-primary/30 hover:-translate-y-0.5 hover:shadow-soft"
+            >
+              <app-movie-poster
+                class="flex-1"
+                [name]="item.title"
+                [urlImage]="item.posterUrl"
+                [meta]="metaFor(item)"
+                [link]="sessionLink(item)"
+                (click)="onMovieOpened(item)"
+              />
+
+              <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-base-300/70 pt-3">
+                @if (!activeTabIsComingSoon()) {
+                  <a
+                    class="btn btn-primary btn-sm min-h-10 flex-1"
+                    [routerLink]="['/filmes', idCity, 'sessoes', item.id, item.urlKey]"
+                    (click)="onMovieOpened(item)"
+                  >
+                    Sessões
+                  </a>
+                }
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm min-h-10"
+                  [class.flex-1]="activeTabIsComingSoon()"
+                  (click)="openDetails(item)"
+                >
+                  Detalhes
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-square btn-ghost btn-sm min-h-10"
+                  [attr.aria-pressed]="isWatched(item)"
+                  [attr.aria-label]="
+                    isWatched(item)
+                      ? 'Remover dos favoritos: ' + item.title
+                      : 'Adicionar aos favoritos: ' + item.title
+                  "
+                  (click)="toggleWatchlist(item)"
+                >
+                  <span aria-hidden="true" class="text-base">{{ isWatched(item) ? '♥' : '♡' }}</span>
+                </button>
+              </div>
+            </article>
+          </li>
+        }
+      </ul>
+    }
   }
+
+  <app-dialog
+    #detailsDialog
+    [title]="selectedMovie()?.title ?? 'Detalhes do filme'"
+    (closed)="selectedMovie.set(null)"
+  >
+    @if (selectedMovie()) {
+      <div class="flex flex-col gap-4">
+        <app-movie-details [movie]="detailsData(selectedMovie()!)" [showTitle]="false" />
+        <div class="flex flex-wrap justify-end gap-2 border-t border-base-300/70 pt-4">
+          @if (activeTabIsComingSoon()) {
+            <p class="self-center text-sm text-muted">Sessões ainda não disponíveis para este filme.</p>
+          } @else if (selectedMovie(); as movie) {
+            <a
+              class="btn btn-primary btn-sm min-h-10"
+              [routerLink]="['/filmes', idCity, 'sessoes', movie.id, movie.urlKey]"
+              (click)="closeDetails()"
+            >
+              Ver sessões
+            </a>
+          }
+          <button type="button" class="btn btn-ghost btn-sm min-h-10" (click)="closeDetails()">
+            Fechar
+          </button>
+        </div>
+      </div>
+    }
+  </app-dialog>
 </div>

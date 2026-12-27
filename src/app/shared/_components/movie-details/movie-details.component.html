@@ -1,0 +1,86 @@
+<div class="flex flex-col gap-3 text-base text-base-content">
+  @if (showTitle) {
+    <div class="flex flex-col gap-0.5">
+      <h3 class="text-2xl font-bold tracking-tight">{{ movie.title }}</h3>
+      @if (movie.originalTitle && movie.originalTitle !== movie.title) {
+        <p class="text-sm text-muted">{{ movie.originalTitle }}</p>
+      }
+    </div>
+  }
+
+  <div class="flex flex-wrap items-center gap-2 text-sm">
+    @if (ratingLabel) {
+      <span class="badge badge-outline badge-sm rounded-full font-semibold">{{ ratingLabel }}</span>
+    }
+    @if (durationLabel) {
+      <span class="badge badge-ghost badge-sm rounded-full">{{ durationLabel }}</span>
+    }
+    @if (yearLabel) {
+      <span class="badge badge-ghost badge-sm rounded-full">{{ yearLabel }}</span>
+    }
+    @if (movie.comingSoon) {
+      <span class="badge badge-secondary badge-sm rounded-full">Em breve</span>
+    }
+    @if (movie.preSale) {
+      <span class="badge badge-accent badge-sm rounded-full">Pré-venda</span>
+    }
+  </div>
+
+  @if (genres.length > 0) {
+    <div class="flex flex-wrap gap-1.5">
+      @for (genre of genres; track genre) {
+        <span class="badge badge-sm badge-outline rounded-full">{{ genre }}</span>
+      }
+    </div>
+  }
+
+  @if (movie.synopsis) {
+    <p class="whitespace-pre-line leading-relaxed text-base-content/90">{{ movie.synopsis }}</p>
+  }
+
+  <dl class="surface-soft grid grid-cols-1 gap-1.5 p-3.5 text-sm sm:grid-cols-2">
+    @if (movie.countryOrigin) {
+      <div>
+        <dt class="inline font-semibold text-base-content">País: </dt>
+        <dd class="inline text-muted">{{ movie.countryOrigin }}</dd>
+      </div>
+    }
+    @if (movie.director) {
+      <div>
+        <dt class="inline font-semibold text-base-content">Direção: </dt>
+        <dd class="inline text-muted">{{ movie.director }}</dd>
+      </div>
+    }
+    @if (movie.cast) {
+      <div class="sm:col-span-2">
+        <dt class="inline font-semibold text-base-content">Elenco: </dt>
+        <dd class="inline text-muted">{{ movie.cast }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (trailerLinks.length > 0 || movie.siteURL) {
+    <div class="flex flex-wrap gap-2 pt-1">
+      @for (trailer of trailerLinks; track trailer.url) {
+        <a
+          class="btn btn-sm btn-outline rounded-full"
+          [href]="trailer.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ trailer.label }}
+        </a>
+      }
+      @if (movie.siteURL) {
+        <a
+          class="btn btn-sm btn-outline rounded-full"
+          [href]="movie.siteURL"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver no Ingresso
+        </a>
+      }
+    </div>
+  }
+</div>

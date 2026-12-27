@@ -1,7 +1,15 @@
 import { Ticket } from '../interfaces/price.interface';
 import {
+  buildMapsUrl,
   classifyTicket,
+  composeTheaterAddress,
+  formatContentRating,
+  formatDurationMinutes,
+  getMinSessionPrice,
+  isLanguageLabel,
   isTimeFilterActive,
+  languageKindFromLabel,
+  languageKindLabel,
   matchesTimeFilter,
   normalizeText,
   parsePrice,
@@ -157,5 +165,55 @@ describe('ingresso.utils', () => {
     expect(isTimeFilterActive('from', '18:00')).toBe(true);
     expect(isTimeFilterActive('between', '18:00', '')).toBe(false);
     expect(isTimeFilterActive('between', '18:00', '20:00')).toBe(true);
+  });
+
+  it('formata classificação etária e duração', () => {
+    expect(formatContentRating('L')).toBe('Livre');
+    expect(formatContentRating('A12')).toBe('12 anos');
+    expect(formatContentRating('14')).toBe('14 anos');
+    expect(formatContentRating('14 anos')).toBe('14 anos');
+    expect(formatContentRating('')).toBeNull();
+
+    expect(formatDurationMinutes('165')).toBe('2h 45min');
+    expect(formatDurationMinutes('120')).toBe('2h');
+    expect(formatDurationMinutes('45')).toBe('45min');
+    expect(formatDurationMinutes('2h 10min')).toBe('2h 10min');
+    expect(formatDurationMinutes(null)).toBeNull();
+  });
+
+  it('identifica e rotula idioma', () => {
+    expect(languageKindFromLabel('Dublado')).toBe('dublado');
+    expect(languageKindFromLabel('LEGENDADO')).toBe('legendado');
+    expect(languageKindFromLabel('Original')).toBe('original');
+    expect(languageKindFromLabel('3D')).toBeNull();
+    expect(isLanguageLabel('Dublado')).toBeTrue();
+    expect(isLanguageLabel('IMAX')).toBeFalse();
+    expect(languageKindLabel('legendado')).toBe('Legendado');
+  });
+
+  it('compõe endereço do cinema e URL de mapa', () => {
+    const address = composeTheaterAddress({
+      address: 'Av. Paulista',
+      number: '1000',
+      addressComplement: 'Piso 2',
+      neighborhood: 'Bela Vista',
+      cityName: 'São Paulo',
+      uf: 'SP',
+    });
+    expect(address).toBe('Av. Paulista, 1000 - Piso 2 - Bela Vista - São Paulo/SP');
+    expect(composeTheaterAddress({ address: '  ', cityName: 'Rio', uf: 'RJ' })).toBe(
+      'Rio/RJ'
+    );
+
+    expect(buildMapsUrl('Av. Paulista, 1000')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Av.%20Paulista%2C%201000'
+    );
+    expect(buildMapsUrl('   ')).toBeNull();
+  });
+
+  it('escolhe o menor preço exibível sem usar priceHint', () => {
+    expect(getMinSessionPrice({ fullPrice: 40, fromPrice: 35 })).toBe(40);
+    expect(getMinSessionPrice({ fullPrice: null, fromPrice: 35 })).toBe(35);
+    expect(getMinSessionPrice({ fullPrice: null, fromPrice: null })).toBeNull();
   });
 });

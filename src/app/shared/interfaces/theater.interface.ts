@@ -12,6 +12,7 @@ export interface Theater {
   neighborhood?: string | null;
   cityName?: string | null;
   uf?: string | null;
+  geolocation?: { lat?: number | null; lng?: number | null } | null;
   enabled?: boolean;
   blockMessage?: string | null;
   rooms?: Room[] | null;

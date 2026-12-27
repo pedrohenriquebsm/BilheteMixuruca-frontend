@@ -1,175 +1,492 @@
 <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-1">
-        <h1 class="text-3xl">Sessões de <span class="capitalize">{{ nomeFilme() }}</span></h1>
-        <p class="text-sm opacity-70">
-            Preços de bilheteria/totem, sem taxa de serviço. Ordenado do mais barato para o mais caro.
+  <section class="surface-panel flex flex-col gap-4 p-5 sm:p-6">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="flex min-w-0 flex-col gap-2">
+        <span class="eyebrow">Sessões e horários</span>
+        <h1 class="text-3xl font-extrabold tracking-tight break-words text-base-content sm:text-4xl">
+          Sessões de <span class="capitalize">{{ nomeFilme() }}</span>
+        </h1>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          @if (cityResolved(); as city) {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 font-medium text-primary"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                class="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {{ city.name }} ({{ city.uf }})
+            </span>
+            <a class="link-hover link font-medium text-muted" routerLink="/">Trocar cidade</a>
+          }
+        </div>
+
+        <p class="text-sm text-muted">
+          Preços de bilheteria/totem, sem taxa de serviço.
+          @if (filters().sort === 'preco') {
+            <span>Ordenado do mais barato para o mais caro.</span>
+          }
         </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-sm min-h-11 rounded-full"
+          [class.btn-primary]="isFavorite()"
+          [class.btn-outline]="!isFavorite()"
+          [attr.aria-pressed]="isFavorite()"
+          [attr.aria-label]="
+            isFavorite()
+              ? 'Remover ' + nomeFilme() + ' dos favoritos'
+              : 'Adicionar ' + nomeFilme() + ' aos favoritos'
+          "
+          (click)="toggleFavorite()"
+        >
+          <span aria-hidden="true">{{ isFavorite() ? '♥' : '♡' }}</span>
+          <span>{{ isFavorite() ? 'Salvo' : 'Favoritar' }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline btn-sm min-h-11 rounded-full"
+          (click)="sharePage()"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            class="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m8.59 13.51 6.83 3.98" />
+            <path d="m15.41 6.51-6.82 3.98" />
+          </svg>
+          Compartilhar
+        </button>
+      </div>
     </div>
 
-    @if (loading()) {
-        <div>
-            <span class="flex justify-center p-10">
-                <span aria-label="Carregando sessões" class="loading loading-dots loading-xl text-black dark:text-white"></span>
-            </span>
-            <ul class="grid gap-5 p-2 grid-cols-[repeat(auto-fill,minmax(300px,1fr))] pb-6">
-                @for (item of skeletons; track $index) {
-                    <li>
-                        <div class="flex w-full flex-col gap-2">
-                            <div class="skeleton h-56 w-full"></div>
-                            <div class="skeleton h-12 w-full"></div>
-                        </div>
-                    </li>
-                }
-            </ul>
+    @if (detailsData(); as details) {
+      <details
+        class="surface-soft group px-4 py-3 text-base"
+        (toggle)="onDetailsToggle($event)"
+      >
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-base-content"
+        >
+          Detalhes do filme
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            class="h-4 w-4 transition-transform group-open:rotate-180"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="mt-4">
+          <app-movie-details [movie]="details" />
         </div>
-    } @else if (error()) {
-        <div class="alert alert-error flex flex-col items-start gap-2">
-            <span>{{ error() }}</span>
-            <button type="button" class="btn btn-sm" (click)="load()">Tentar novamente</button>
-        </div>
-    } @else {
-        <nav class="flex justify-center" aria-label="Filtrar por dia">
-            <ul class="flex items-center gap-3 p-2 overflow-x-auto">
-                <li>
-                    <app-date-card
-                        aria-label="Mostrar todas as sessões"
-                        [dateLabel]="'Todos os dias'"
-                        [active]="selectedDayKey() === null"
-                        (click)="onClickData(null)">
-                    </app-date-card>
-                </li>
-                @for (item of dateCards(); track item.key) {
-                    <li>
-                        <app-date-card
-                            [attr.aria-label]="'Filtrar por ' + item.dateFormatted + ' ' + item.dayOfWeek"
-                            [dateLabel]="item.dateFormatted"
-                            [dayOfWeek]="item.dayOfWeek"
-                            [isToday]="item.isToday"
-                            [minPrice]="minPriceForDay(item.key)"
-                            [active]="selectedDayKey() === item.key"
-                            (click)="onClickData(item.key)">
-                        </app-date-card>
-                    </li>
-                }
-            </ul>
-        </nav>
-
-        <div class="flex flex-wrap items-center justify-center gap-3">
-            <label class="flex items-center gap-2">
-                <span class="text-sm font-semibold whitespace-nowrap">Cinema:</span>
-                <select
-                    class="select select-bordered w-full max-w-sm"
-                    [value]="selectedTheaterId() ?? ''"
-                    (change)="onTheaterChange($event)">
-                    <option value="">Todos os cinemas</option>
-                    @for (theater of theaters(); track theater.id) {
-                        <option [value]="theater.id">{{ theater.name }}</option>
-                    }
-                </select>
-            </label>
-
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por horário">
-                <label class="flex items-center gap-2">
-                    <span class="text-sm font-semibold whitespace-nowrap">Horário:</span>
-                    <select
-                        class="select select-bordered w-full max-w-xs"
-                        [value]="timeFilterMode()"
-                        (change)="onTimeFilterModeChange($event)">
-                        <option value="none">Qualquer horário</option>
-                        <option value="from">A partir de</option>
-                        <option value="before">Antes de</option>
-                        <option value="between">Entre</option>
-                        <option value="exact">Horário específico</option>
-                    </select>
-                </label>
-
-                @if (timeFilterMode() !== 'none') {
-                    <label class="flex items-center gap-2">
-                        <span class="sr-only">
-                            @if (timeFilterMode() === 'from') {
-                                A partir de
-                            } @else if (timeFilterMode() === 'before') {
-                                Antes de
-                            } @else if (timeFilterMode() === 'between') {
-                                Horário inicial
-                            } @else {
-                                Horário
-                            }
-                        </span>
-                        <input
-                            type="time"
-                            class="input input-bordered w-auto"
-                            [value]="timeStart()"
-                            (change)="onTimeStartChange($event)" />
-                    </label>
-
-                    @if (timeFilterMode() === 'between') {
-                        <span class="text-sm opacity-70" aria-hidden="true">e</span>
-                        <label class="flex items-center gap-2">
-                            <span class="sr-only">Horário final</span>
-                            <input
-                                type="time"
-                                class="input input-bordered w-auto"
-                                [value]="timeEnd()"
-                                (change)="onTimeEndChange($event)" />
-                        </label>
-                    }
-                }
-            </div>
-
-            @if (hasFilters()) {
-                <button type="button" class="btn btn-sm btn-outline" (click)="resetFilters()">
-                    Limpar filtros
-                </button>
-            }
-        </div>
-
-        @if (loadingPrices()) {
-            <p class="text-center text-sm opacity-70" aria-live="polite">
-                Carregando preços... {{ priceProgress().done }} de {{ priceProgress().total }}
-            </p>
-        }
-
-        @if (filteredSessions().length === 0) {
-            <div class="alert">
-                <span>Nenhuma sessão encontrada para este filtro.</span>
-            </div>
-        } @else {
-            <ul class="grid gap-3 justify-items-center grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-                @for (item of visibleSessions(); track item.id) {
-                    <li class="w-full flex justify-center">
-                        <app-movie-sessions
-                            [cinemaName]="item.theaterName"
-                            [room]="item.room"
-                            [horario]="item.time"
-                            [data]="item.dateFormatted"
-                            [diaSemana]="item.dayOfWeek"
-                            [fullPrice]="item.fullPrice ?? item.fromPrice"
-                            [priceLabel]="item.fullPrice !== null ? 'Inteira' : 'Promocional'"
-                            [pricePending]="item.enabled && !item.priceLoaded"
-                            [halfPrice]="item.halfPrice"
-                            [link]="item.buyUrl"
-                            [enabled]="item.enabled"
-                            [blockMessage]="item.blockMessage"
-                            [types]="item.types"
-                            [isMidnight]="item.isMidnight"
-                            [midnightMessage]="item.midnightMessage">
-                        </app-movie-sessions>
-                    </li>
-                }
-            </ul>
-
-            <div class="flex flex-col items-center gap-2 pb-4">
-                <p class="text-sm opacity-70">
-                    Mostrando {{ visibleSessions().length }} de {{ totalSessions() }} sessões
-                </p>
-
-                @if (hasMore()) {
-                    <button type="button" class="btn btn-primary" (click)="loadMore()">
-                        Carregar mais
-                    </button>
-                }
-            </div>
-        }
+      </details>
     }
+  </section>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-4">
+      <span class="flex justify-center py-4">
+        <span aria-label="Carregando sessões" class="loading loading-dots loading-xl text-primary"></span>
+      </span>
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+        @for (item of skeletons; track $index) {
+          <li>
+            <div class="surface-panel flex w-full flex-col gap-3 p-4">
+              <div class="skeleton h-8 w-1/3"></div>
+              <div class="skeleton h-16 w-full"></div>
+              <div class="skeleton h-16 w-full"></div>
+              <div class="skeleton h-10 w-full"></div>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-error flex flex-col items-start gap-2 text-sm" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-sm min-h-11" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else {
+    @if (staleAt() !== null) {
+      <div
+        class="alert alert-warning flex flex-col items-start gap-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+        role="status"
+      >
+        <span>Sem conexão — mostrando sessões salvas em {{ savedAtLabel() }}.</span>
+        <button type="button" class="btn btn-sm min-h-11" (click)="load()">
+          Tentar novamente
+        </button>
+      </div>
+    }
+
+    <section aria-label="Escolher dia">
+      <nav class="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" aria-label="Filtrar por dia">
+        <ul class="flex w-max snap-x gap-3 py-1">
+          <li class="snap-start">
+            <app-date-card
+              aria-label="Mostrar todas as sessões"
+              [dateLabel]="'Todos os dias'"
+              [active]="filters().day === null"
+              (click)="onSelectDay(null)"
+            >
+            </app-date-card>
+          </li>
+          @for (item of dateCards(); track item.key) {
+            <li class="snap-start">
+              <app-date-card
+                [attr.aria-label]="'Filtrar por ' + item.dateFormatted + ' ' + item.dayOfWeek"
+                [dateLabel]="item.dateFormatted"
+                [dayOfWeek]="item.dayOfWeek"
+                [isToday]="item.isToday"
+                [minPrice]="minPriceForDay(item.key)"
+                [active]="filters().day === item.key"
+                (click)="onSelectDay(item.key)"
+              >
+              </app-date-card>
+            </li>
+          }
+        </ul>
+      </nav>
+    </section>
+
+    <section class="surface-panel flex flex-col gap-4 p-4 sm:p-5" aria-labelledby="filters-title">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="filters-title" class="text-base font-bold text-base-content">Filtrar sessões</h2>
+        @if (activeFilterCount() > 0) {
+          <span class="badge badge-primary badge-sm rounded-full px-2.5 font-semibold">
+            {{ activeFilterCount() }} ativo(s)
+          </span>
+        }
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="flex min-w-0 flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Cinema</span>
+          <select
+            class="select select-bordered w-full text-base"
+            [value]="filters().theater ?? ''"
+            (change)="onTheaterChange($event)"
+          >
+            <option value="">Todos os cinemas</option>
+            @for (theater of theaters(); track theater.id) {
+              <option [value]="theater.id">{{ theater.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="flex min-w-0 flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Horário</span>
+          <select
+            class="select select-bordered w-full text-base"
+            [value]="filters().timeMode"
+            (change)="onTimeModeChange($event)"
+          >
+            <option value="none">Qualquer horário</option>
+            <option value="from">A partir de</option>
+            <option value="before">Antes de</option>
+            <option value="between">Entre</option>
+            <option value="exact">Horário específico</option>
+          </select>
+        </label>
+
+        @if (filters().timeMode !== 'none') {
+          <label class="flex min-w-0 flex-col gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">
+              @if (filters().timeMode === 'from') {
+                A partir de
+              } @else if (filters().timeMode === 'before') {
+                Antes de
+              } @else if (filters().timeMode === 'between') {
+                Horário inicial
+              } @else {
+                Horário
+              }
+            </span>
+            <input
+              type="time"
+              class="input input-bordered w-full text-base"
+              [value]="filters().timeStart"
+              (change)="onTimeStartChange($event)"
+            />
+          </label>
+
+          @if (filters().timeMode === 'between') {
+            <label class="flex min-w-0 flex-col gap-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-muted">
+                Horário final
+              </span>
+              <input
+                type="time"
+                class="input input-bordered w-full text-base"
+                [value]="filters().timeEnd"
+                (change)="onTimeEndChange($event)"
+              />
+            </label>
+          }
+        }
+
+        @if (languageOptions().length > 0) {
+          <label class="flex min-w-0 flex-col gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Idioma</span>
+            <select
+              class="select select-bordered w-full text-base"
+              [value]="filters().language"
+              (change)="onLanguageChange($event)"
+            >
+              <option value="">Todos</option>
+              @for (language of languageOptions(); track language.value) {
+                <option [value]="language.value">{{ language.label }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        @if (formatOptions().length > 0) {
+          <label class="flex min-w-0 flex-col gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Formato</span>
+            <select
+              class="select select-bordered w-full text-base"
+              [value]="filters().format"
+              (change)="onFormatChange($event)"
+            >
+              <option value="">Todos</option>
+              @for (format of formatOptions(); track format.value) {
+                <option [value]="format.value">{{ format.label }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label class="flex min-w-0 flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Ordenar por</span>
+          <select
+            class="select select-bordered w-full text-base"
+            [value]="filters().sort"
+            (change)="onSortChange($event)"
+          >
+            <option value="preco">Menor preço</option>
+            <option value="horario">Horário</option>
+            <option value="cinema">Cinema</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 border-t border-base-300/70 pt-4">
+        <label
+          class="flex cursor-pointer items-center gap-2 rounded-full border border-base-300/80 bg-base-200/50 px-3 py-2 text-sm font-medium"
+        >
+          <input
+            type="checkbox"
+            class="checkbox checkbox-sm checkbox-primary"
+            [checked]="filters().fromNow"
+            (change)="onFromNowChange($event)"
+          />
+          <span>Somente a partir de agora</span>
+        </label>
+
+        @if (hasAnyControl()) {
+          <button
+            type="button"
+            class="btn btn-outline btn-sm min-h-11 rounded-full"
+            (click)="resetFilters()"
+          >
+            Limpar filtros
+            @if (activeFilterCount() > 0) {
+              <span class="badge badge-sm">{{ activeFilterCount() }}</span>
+            }
+          </button>
+        }
+
+        @if (!hasFilters()) {
+          <button
+            type="button"
+            class="btn btn-sm min-h-11 rounded-full"
+            [class.btn-primary]="filters().showAll"
+            [class.btn-outline]="!filters().showAll"
+            [attr.aria-pressed]="filters().showAll"
+            (click)="toggleShowAll()"
+          >
+            @if (filters().showAll) {
+              Mostrar apenas as mais baratas
+            } @else {
+              Mostrar todas as sessões ({{ todasSessoes().length }})
+            }
+          </button>
+        }
+      </div>
+    </section>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col gap-0.5">
+        <p class="text-sm font-medium text-base-content/90" aria-live="polite">
+          {{ totalSessions() }} sessão(ões) encontrada(s)
+          @if (filters().fromNow) {
+            <span> a partir de agora</span>
+          }
+        </p>
+        @if (priceFreshnessLabel()) {
+          <p class="text-xs text-muted">{{ priceFreshnessLabel() }}</p>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline btn-sm min-h-11 rounded-full"
+        [disabled]="loadingPrices()"
+        (click)="refreshPrices()"
+      >
+        @if (loadingPrices()) {
+          <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+          Atualizando...
+        } @else {
+          Atualizar preços
+        }
+      </button>
+    </div>
+
+    @if (loadingPrices()) {
+      <p class="text-center text-sm text-muted" aria-live="polite">
+        Carregando preços... {{ priceProgress().done }} de {{ priceProgress().total }}
+      </p>
+    }
+
+    @if (cheapestSummaryText(); as summary) {
+      <p
+        class="flex items-center gap-2 rounded-2xl border border-success/25 bg-success/5 px-4 py-3 text-sm font-semibold text-success"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="h-4 w-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2v20" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        {{ summary }}
+      </p>
+    }
+
+    @if (filteredSessions().length === 0) {
+      <div class="surface-panel flex flex-col items-center gap-3 px-6 py-12 text-center">
+        <span
+          class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </span>
+        @if (invalidDay()) {
+          <p class="text-base font-medium">Não encontramos sessões para o dia selecionado.</p>
+        } @else {
+          <p class="text-base font-medium">Nenhuma sessão encontrada para este filtro.</p>
+        }
+        @if (hasAnyControl()) {
+          <button type="button" class="btn btn-primary btn-sm min-h-11" (click)="resetFilters()">
+            Limpar filtros
+          </button>
+        }
+      </div>
+    } @else {
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+        @for (item of visibleSessions(); track item.id) {
+          <li
+            [id]="'session-' + item.id"
+            class="flex w-full justify-center rounded-3xl"
+            [class.ring-2]="highlightSessionId() === item.id"
+            [class.ring-primary]="highlightSessionId() === item.id"
+            [class.ring-offset-2]="highlightSessionId() === item.id"
+            [class.ring-offset-base-100]="highlightSessionId() === item.id"
+          >
+            <app-movie-sessions
+              [cinemaName]="item.theaterName"
+              [room]="item.room"
+              [horario]="item.time"
+              [data]="item.dateFormatted"
+              [diaSemana]="item.dayOfWeek"
+              [fullPrice]="item.fullPrice ?? item.fromPrice"
+              [halfPrice]="item.halfPrice"
+              [priceLabel]="item.fullPrice !== null ? 'Inteira' : 'Promocional'"
+              [pricePending]="item.priceStatus === 'loading'"
+              [priceStatus]="item.priceStatus"
+              [priceFetchedAt]="item.priceFetchedAt"
+              [link]="item.buyUrl"
+              [enabled]="item.enabled"
+              [blockMessage]="item.blockMessage"
+              [types]="item.types"
+              [isMidnight]="item.isMidnight"
+              [midnightMessage]="item.midnightMessage"
+              [isCheapest]="cheapestIds().has(item.id)"
+              [address]="item.theaterAddress"
+              [mapsUrl]="mapsUrlFor(item)"
+              [wazeUrl]="wazeUrlFor(item)"
+              [shareUrl]="sessionShareUrl(item)"
+              [movieTitle]="nomeFilme()"
+              [dateKey]="item.dateKey"
+              [durationMinutes]="durationMinutes()"
+              [timeZone]="cityTimeZone()"
+              [offline]="!online()"
+              (retry)="retrySession(item)"
+              (click)="onBuy(item)"
+            >
+            </app-movie-sessions>
+          </li>
+        }
+      </ul>
+
+      <div class="flex flex-col items-center gap-3 pb-4">
+        <p class="text-sm text-muted">
+          Mostrando {{ visibleSessions().length }} de {{ totalSessions() }} sessões
+        </p>
+
+        @if (hasMore()) {
+          <button type="button" class="btn btn-primary min-h-11" (click)="loadMore()">
+            Carregar mais
+          </button>
+        }
+      </div>
+    }
+  }
 </div>

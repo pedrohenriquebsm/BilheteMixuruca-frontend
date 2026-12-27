@@ -6,12 +6,13 @@
       "type": "application/json",
       "url": "https://bilhetemixuruca.20221002800645.workers.dev/api0/v0/states",
       "capabilities": ["ListStates", "ListCities"],
-      "description": "Lista os estados brasileiros e suas cidades, com os IDs usados para consultar filmes em cartaz e sessões de cinema com ingressos baratos no Bilhete Mixuruca.",
+      "description": "Lista os estados brasileiros e suas cidades, com os IDs e fusos usados para consultar filmes em cartaz, em breve, pré-venda e sessões de cinema com preços de bilheteria sem taxa de serviço no Bilhete Mixuruca.",
       "representativeQueries": [
         "quais cidades têm cinema barato no Rio de Janeiro",
-        "listar filmes em cartaz em São Paulo",
+        "listar filmes em cartaz e em breve em São Paulo",
         "sessões de cinema com ingresso barato perto de mim",
-        "onde comprar ingressos de cinema com desconto"
+        "onde comprar ingressos de cinema com desconto",
+        "filmes em pré-venda no cinema"
       ]
     }
   ]

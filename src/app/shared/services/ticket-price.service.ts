@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { TicketsResponse } from '../interfaces/price.interface';
@@ -22,13 +22,15 @@ export class TicketPriceService {
   /**
    * Busca os preços de bilheteria (sem taxa) de uma sessão.
    * O cache evita chamadas repetidas para a mesma sessão/setor.
+   * Falhas de rede/HTTP são propagadas (e não cacheadas) para a UI oferecer
+   * "Tentar novamente" em vez de mostrar "Preço indisponível".
    */
   getPrices(sessionId: string, sectionId: string | null): Observable<TicketSelection> {
     if (!sessionId || !sectionId) {
       return of(emptyTicketSelection());
     }
 
-    const key = `${sessionId}:${sectionId}`;
+    const key = this.cacheKey(sessionId, sectionId);
     const cached = this.cache.get(key);
     if (cached) {
       return cached;
@@ -40,13 +42,15 @@ export class TicketPriceService {
       )
       .pipe(
         map((response) => selectTicketPrices(response)),
-        catchError(() => {
-          // Não guarda falhas no cache: ao trocar o filtro a sessão é tentada
-          // novamente em vez de ficar "sem preço" para sempre.
+        catchError((error: unknown) => {
+          // Não guarda falhas no cache: ao tentar novamente o pedido é refeito.
           this.cache.delete(key);
-          return of(emptyTicketSelection());
+          return throwError(() => error);
         }),
-        shareReplay({ bufferSize: 1, refCount: false })
+        // `refCount: true` permite cancelar a requisição HTTP em andamento quando
+        // não há mais assinantes (ex.: troca de filtro), sem perder o valor já
+        // concluído no cache.
+        shareReplay({ bufferSize: 1, refCount: true })
       );
 
     // Evita crescimento ilimitado ao navegar por várias cidades/filmes.
@@ -56,5 +60,20 @@ export class TicketPriceService {
 
     this.cache.set(key, request$);
     return request$;
+  }
+
+  invalidate(sessionId: string, sectionId: string | null): void {
+    if (!sessionId || !sectionId) {
+      return;
+    }
+    this.cache.delete(this.cacheKey(sessionId, sectionId));
+  }
+
+  clearCache(): void {
+    this.cache.clear();
+  }
+
+  private cacheKey(sessionId: string, sectionId: string): string {
+    return `${sessionId}:${sectionId}`;
   }
 }

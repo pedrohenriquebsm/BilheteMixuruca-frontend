@@ -1,0 +1,18 @@
+name = "bilhete-mixuruca-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Associações:
+# - KV: cache de longo prazo da API (estados/eventos) e armazenamento das
+#   assinaturas de alerta de preço (`alert:sub:<sha256(endpoint)>`).
+# - vars/secrets de Web Push (configure com `wrangler secret put`):
+#   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
+#   A mesma VAPID_PUBLIC_KEY também deve ser definida no build do frontend.
+
+[[kv_namespaces]]
+binding = "KV"
+id = "SUBSTITUA_PELO_ID_DO_KV"
+
+# Verificação diária às 12:00 UTC (09:00 em Brasília).
+[triggers]
+crons = ["0 12 * * *"]

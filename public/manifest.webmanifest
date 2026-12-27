@@ -1,9 +1,16 @@
 {
+  "id": "/",
   "name": "Bilhete Mixuruca",
   "short_name": "Bilhete Mixuruca",
+  "description": "Encontre sessões de cinema baratas com preços de bilheteria sem taxa de serviço.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "display": "standalone",
-  "scope": "./",
-  "start_url": "./",
+  "scope": "/",
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#8e06e8",
+  "categories": ["entertainment", "shopping"],
   "icons": [
     {
       "src": "icons/icon-72x72.png",
@@ -52,6 +59,34 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Escolher cidade",
+      "short_name": "Cidade",
+      "description": "Selecionar estado e cidade",
+      "url": "/?utm_source=pwa",
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Meus favoritos",
+      "short_name": "Favoritos",
+      "description": "Filmes salvos e avisos de preço",
+      "url": "/favoritos",
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

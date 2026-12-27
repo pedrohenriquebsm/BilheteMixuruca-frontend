@@ -3,7 +3,13 @@ import { Room } from '../interfaces/room.interface';
 import { Session } from '../interfaces/session.interface';
 import { SessionDayView, SessionViewModel } from '../interfaces/sessionsPayload.interface';
 import { Theater } from '../interfaces/theater.interface';
-import { normalizeText, parsePrice, uniqueStrings } from '../utils/ingresso.utils';
+import {
+  composeTheaterAddress,
+  languageKindFromLabel,
+  normalizeText,
+  parsePrice,
+  uniqueStrings,
+} from '../utils/ingresso.utils';
 
 export interface MappedSessions {
   days: SessionDayView[];
@@ -80,12 +86,28 @@ function mapSession(
   const theaterId = theater.id ?? theater.name ?? '';
   const theaterName = theater.name?.trim() || 'Cinema não informado';
   const enabled = session.enabled !== false;
+  const theaterAddress = composeTheaterAddress({
+    address: theater.address,
+    number: theater.number,
+    addressComplement: theater.addressComplement,
+    neighborhood: theater.neighborhood,
+    cityName: theater.cityName,
+    uf: theater.uf,
+  });
+  const lat = theater.geolocation?.lat;
+  const lng = theater.geolocation?.lng;
+
+  const defaultSector = session.defaultSector ?? null;
 
   return {
     id: session.id,
-    sectionId: session.defaultSector ?? null,
+    sectionId: defaultSector,
     theaterId,
     theaterName,
+    theaterAddress,
+    theaterSiteUrl: theater.siteURL?.trim() || null,
+    theaterLat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
+    theaterLng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
     room: room.name?.trim() ?? '',
     dateKey: day.date ?? date?.localDate?.slice(0, 10) ?? '',
     dateFormatted: day.dateFormatted ?? date?.dayAndMonth ?? '',
@@ -99,6 +121,7 @@ function mapSession(
       : null,
     types,
     language,
+    languageKind: languageKindFromLabel(language),
     isMidnight,
     midnightMessage: session.midnightMessage?.trim() ?? '',
     priceHint: parsePrice(session.price),
@@ -107,6 +130,7 @@ function mapSession(
     fromPrice: null,
     priceKind: 'indisponivel',
     priceLoaded: false,
-    expanded: false,
+    priceStatus: enabled && !defaultSector ? 'unavailable' : 'idle',
+    priceFetchedAt: null,
   };
 }
